@@ -70,7 +70,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] [Read-only-Messscript](tools/measure-mqtt.sh) und [lokales V0-Testprotokoll](V0_TEST_PROTOCOL.md) vorbereitet; Script am produktiven Broker erfolgreich ausgeführt (301 s, 1500 Nachrichten).
 - [x] Erste erweiterte Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery) dokumentieren.
 - [x] Erste Laufzeit-Heap-Stichprobe v1.3.4 dokumentieren (169792 / 159116 B).
-- [ ] Zwei weitere vergleichbare erweiterte Referenzmessungen sowie CPU, Heap-Verlauf und Aktualisierungsabstände dokumentieren.
+- [x] MQTT-Aktualisierungsabstände direkt gemessen: je Zähler 60 s, Versatz 30 s; unveränderte Werte werden ebenfalls übertragen.
+- [ ] Zwei weitere vergleichbare erweiterte Referenzmessungen sowie CPU und Heap-Verlauf dokumentieren.
 - [ ] Separaten Testbroker und ggf. separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
@@ -145,7 +146,7 @@ Abnahme V3: alle benötigten HA-Entitäten funktionieren in beiden Modi; JSON-on
 Status: GEPLANT
 Arbeitsbranch (geplant): feature/ha-device-hierarchy
 
-Ziel: MBusino als Gateway und je M-Bus-Zähler ein eigenständiges HA-Gerät mit frei konfigurierbarem Namen, analog OpenDTU. Beispiel: Wärmezähler Heizung und Wärmezähler Warmwasserspeicher. Tatsächliche Zuordnung von Adresse 1/2 vor Konfiguration prüfen.
+Ziel: MBusino als Gateway und je M-Bus-Zähler ein eigenständiges HA-Gerät mit frei konfigurierbarem Namen, analog OpenDTU. Beispiel: Wärmezähler Heizung und Wärmezähler Warmwasserspeicher. Zuordnung für die Referenzinstallation: Adresse 1 Heizung, Adresse 2 Warmwasserspeicher (vom Nutzer bestätigt).
 
 - [ ] Optionale getrennte HA-Geräte für alle bis zu fünf unterstützten Zähler; Namen je Adresse/Slot in Weboberfläche konfigurierbar, sinnvoller Fallback bei leerem Namen.
 - [ ] Persistente Namen mit sicherer Migration, Längenbegrenzung und korrektem JSON-/HTML-Escaping (Umlaute, Anführungszeichen).
@@ -214,7 +215,7 @@ Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA
 | Topic-/Payload-Bytes, Broker-Netzwerkbytes | 48650 / 33769 B in 301 s; Netzwerkbytes offen | — | — | — | — | — |
 | HA Core / Mosquitto CPU, vergleichbare Last | offen | — | — | — | — | — |
 | FreeHeap / minFreeHeap | 169792 / 159116 B (Stichprobe) | — | — | — | — | — |
-| Zählerwerte/Intervall/COP | HA-Stichprobe gültig; MQTT-Zeitabstände/COP offen | — | — | — | — | — |
+| Zählerwerte/Intervall/COP | HA-Stichprobe gültig; 60 s je Zähler, 30 s Versatz bestätigt; COP offen | — | — | — | — | — |
 | HA-Entitäten/Unique-IDs/Statistik | 52 gefilterte Sensoren gültig; Unique-IDs/Statistik offen | — | — | — | — | — |
 | Reconnect/Neustart/Fehler | offen | — | — | — | — | — |
 | Langzeittest | offen | — | — | — | — | — |
@@ -245,3 +246,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Laufzeitparameter bestätigt: Firmware 1.3.4, mbusInterval 30000 ms, slaves 2, freeHeap 169792 B, minFreeHeap 159116 B. Erste Heap-Referenz erfasst; Langzeitverlauf und kontrollierter Vergleich offen. Keine Firmwareänderung.
 
 - 2026-12-04: HA-Zustandsstichprobe: 52 Sensoren (je 16 Messwert-/Record- und 10 Header-Entitäten pro Adresse), keine unknown/unavailable in dieser Auswahl. Abfrage filtert nach MBusino im MQTT-Entity-ID-Namen und kann umbenannte/deaktivierte Entitäten nicht erfassen. Beide Access Counter aktualisiert; bei unveränderten Messwerten teils mehrere Stunden alte last_reported-Zeitstempel. HA dokumentiert, dass MQTT ohne force_update last_reported bei unverändertem Zustand nicht fortschreibt (https://www.home-assistant.io/integrations/mqtt/). Daher kein Nachweis für fehlende Telegramme; direkte MQTT-Zeitstempel pro Topic messen. force_update nicht aktivieren, um unnötige State-Writes zu vermeiden. Beide Header melden permanent_error=on, status=8, temporary_error=off, battery_low=off; Record error_flags=96. Ursache/Modellabhängigkeit und Anzeige am physischen Zähler ungeklärt, kein Nachweis für Firmwarefehler. Private Seriennummern, Verbrauchsstände und andere Rohmesswerte bewusst nicht ins öffentliche Repository übernommen. COP, Statistik, vollständige Registry-Sicherung und direkte Aktualisierungsintervalle offen.
+
+- 2026-12-04: Zählerzuordnung bestätigt: Adresse 1 Heizung, Adresse 2 Warmwasserspeicher. Direkte MQTT-Stichprobe von 11:30:55 bis 11:33:25 (150 s zwischen erster und letzter Nachricht), je Zähler drei Publishes auf 4_power_calc und header/access_counter, insgesamt 12 Nachrichten. Je Topic zwei Abstände von exakt 60 s; Zählerwechsel alle 30 s. Auch identische Payloads erneut publiziert; Access Counter teilweise unverändert. Damit regelmäßige MQTT-Ausgabe in der Stichprobe bestätigt, nicht zwingend neue M-Bus-Telegramme oder Langzeitstabilität. Keine privaten Rohmesswerte übernommen. COP, Registry/Statistik-Sicherung und weitere Baseline-Messungen offen.
