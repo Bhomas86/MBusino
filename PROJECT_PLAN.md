@@ -58,16 +58,20 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Build-Branch von v1.3.4 erstellen.
 - [x] [Arduino-CLI-Workflow](https://github.com/Bhomas86/MBusino/blob/build/firmware-ci/.github/workflows/reference-build.yml) erstellen (Commit bb2a6a87050736ed43f58fce4a564399113ae55e).
 - [x] Zentralen Projektplan erstellen.
-- [ ] GitHub Actions aktivieren und ersten Lauf nachweisen.
-- [ ] Unveränderten Nano5S-Quellcode erfolgreich kompilieren, OTA-BIN und SHA256 als Artefakt prüfen.
-- [ ] Arduino-CLI-Version und sämtliche Abhängigkeiten eindeutig festlegen; Async-Bibliotheksversionen aktuell gewählt, nicht als Originalversionen bestätigt.
-- [ ] Flash-/OTA-Partitionsgrößen, RAM-Bedarf, Wiederherstellung per USB und Original-BIN prüfen.
+- [x] GitHub Actions aktivieren und ersten Lauf nachweisen: [Run 47304681408](https://github.com/Bhomas86/MBusino/actions/runs/47304681408), erfolgreich.
+- [x] Unveränderten Nano5S-Quellcode erfolgreich kompilieren; [Artefakt 15825931866](https://github.com/Bhomas86/MBusino/actions/runs/47304681408/artifacts/15825931866) vorhanden, 1289184 B BIN, SHA256SUMS im Build erzeugt.
+- [ ] Heruntergeladene OTA-BIN lokal gegen SHA256SUMS prüfen; ZIP-Metadaten allein sind kein Nachweis der BIN-Integrität.
+- [x] Arduino CLI 1.6.0 und Bibliotheksversionen im Workflow festlegen; Nano5S-Abhängigkeiten durch ersten Build bestätigt. Zusätzliche Bibliotheken anderer Varianten noch im Matrix-Build zu prüfen; keine bitidentische Reproduktion behaupten.
+- [x] Offizielle Nano5S-Partitionstabelle und Build-Größen prüfen: je OTA-Slot 1310720 B, BIN 1289184 B, Reserve 21536 B; statischer RAM 61720 B von 327680 B.
+- [ ] Tatsächliche Gerätepartitionierung, USB-Wiederherstellung, Original-BIN lokal und Laufzeit-Heap prüfen.
 - [ ] Einstellungen und HA-Entitätszuordnungen sichern (lokal, ohne Geheimnisse im Repository).
 - [ ] Referenz-JSON und anonymisierte Discovery-Payloads sichern; benötigte Messwerte, COP und Energiehistorie verifizieren.
+- [x] [Read-only-Messscript](tools/measure-mqtt.sh) und [lokales V0-Testprotokoll](V0_TEST_PROTOCOL.md) vorbereitet; Script noch nicht am echten Broker ausgeführt.
 - [ ] Reproduzierbare Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery, CPU, Heap, Aktualisierungsabstände) dokumentieren.
 - [ ] Separaten Testbroker und ggf. separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
-- [ ] Build-Matrix für alle sechs offiziell unterstützten Firmwarevarianten ermitteln und erfolgreich ausführen.
+- [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
+- [ ] Alle sechs Matrix-Builds erfolgreich ausführen: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440).
 
 Abnahme V0: dokumentierter erfolgreicher Referenzbuild mit passenden Artefakten; sichere Rückkehrmöglichkeit; belastbare Messbasis; Hardware- und HA-Funktionen bestätigt.
 
@@ -219,7 +223,7 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 
 | Paket | Status | Nächster Nachweis |
 | --- | --- | --- |
-| V0 | In Arbeit | Erster erfolgreicher Referenzbuild |
+| V0 | In Arbeit | Matrix-Builds, lokale Baseline, Artefaktprüfung und Hardwaretest |
 | V1 | Geplant | Design und Tests für Settings/Debug |
 | V2 | Geplant | Discovery-Laufzeitmessung und Metadatenstrategie |
 | V3 | Geplant | JSON-Referenzdatensatz und Schema |
@@ -229,3 +233,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 
 - 2026-12-04: Ausgangsmessungen, Update auf v1.3.4, Quellcodebefunde, Fork und Referenzbuild-Workflow dokumentiert.
 - 2026-12-04: Projektplan mit fünf Funktionspaketen und genau drei Upstream-PRs (V1–V3, V4, V5) angelegt. Kein erfolgreicher eigener Build nachgewiesen; keine Funktionsänderungen und keine Upstream-PRs.
+
+- 2026-12-04: Erster Referenzbuild erfolgreich (Run 47304681408, Artefakt 15825931866, ZIP SHA256 dfedbac6468e819f3395a3fbe5d19c0128c754bacb0f94f0b23ca5c11599b3ca). BIN 1289184 B, Flashreserve 21536 B, statischer RAM 61720 B. ZIP-Metadaten und Build-Log geprüft, BIN-Prüfsumme lokal noch offen. CLI 1.6.0 gepinnt, sechs Varianten im Matrix-Workflow ergänzt. Read-only-Messscript und V0-Testprotokoll angelegt. Matrix-Status zum Zeitpunkt der Prüfung: MBusinoNano5S / c3: in_progress; MBusinoNano / c3: in_progress; MBusino5S / s2: in_progress; MBusino5S / esp8266: success; MBusino / s2: in_progress; MBusino / esp8266: success. Kein Hardwaretest und keine Funktionsänderung.
