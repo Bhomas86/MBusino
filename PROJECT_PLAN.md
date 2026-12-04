@@ -1,0 +1,231 @@
+# MBusino – Entwicklungs- und Testplan
+
+Stand: 2026-12-04
+Status: V0 in Arbeit. Keine funktionalen Firmwareänderungen implementiert oder getestet.
+Fork: [Bhomas86/MBusino](https://github.com/Bhomas86/MBusino)
+Upstream: [Zeppelin500/MBusino](https://github.com/Zeppelin500/MBusino)
+Testbasis: Firmware v1.3.4, Commit `be5159c56227c225f90e5740393a3a5632003665`.
+
+## Ziel und Arbeitsweise
+
+MQTT-Verkehr und Ressourcenbedarf reduzieren, Home-Assistant-Geräteverwaltung verbessern und sichere Firmwareupdates ermöglichen. Bestehende Installationen, MQTT-Topics, Entitäten und Langzeitstatistiken müssen soweit möglich kompatibel bleiben. Keine Änderungen am M-Bus-Abfrageintervall als Teil dieser Optimierung.
+
+Diese Datei ist die zentrale Checkliste. Nach jeder Implementierung und jedem Test aktualisieren: Status, Datum, Commit/Build, Messwerte, Testnachweis, offene Fehler. Ein Häkchen erst nach belegtem Abschluss setzen; bei Regression wieder öffnen. Fehlende Messungen nicht als bestanden markieren. Keine Zugangsdaten, IP/MAC-Adressen, personenbezogene Zählerdaten oder unbereinigten MQTT-Payloads veröffentlichen.
+
+## Lieferumfang: genau drei Upstream-Pull-Requests
+
+| PR | Pakete | Inhalt | Status |
+| --- | --- | --- | --- |
+| 1 | V1, V2, V3 | MQTT traffic optimization and optional JSON publishing | Geplant |
+| 2 | V4 | Home Assistant device hierarchy and configurable meter names | Geplant |
+| 3 | V5 | Home Assistant firmware update entity and optional automatic OTA | Geplant |
+
+V0 ist interne Infrastruktur, kein eigener Upstream-PR. Die drei PRs sollen unabhängig gegen die jeweils vom Maintainer bestätigte Zielbranch gebaut und getestet werden. Gemeinsame Änderungen an Discovery/Settings gezielt auf Konflikte prüfen; PR 2 und 3 dürfen PR 1 nicht voraussetzen. Temporäre Integrationsbranches für kombinierte Tests zulässig. Keine Test-BINs, internen Planungsdateien oder unnötigen Build-Artefakte in Upstream-PRs aufnehmen. Upstream vor Einreichung erneut abgleichen; keine PRs ohne abschließende Prüfung und Freigabe erstellen.
+
+## Referenzinstallation und Messungen
+
+- Hardware: MBusinoNano5S, ESP32-C3 SuperMini; v1.3.4 OTA erfolgreich.
+- 2 Wärmemengenzähler, M-Bus-Intervall 30 s; ca. 60 s je Zähler.
+- MQTT: Mosquitto, Home Assistant Autodiscovery aktiv.
+- Messungen zählen neue Publish-Nachrichten im Namespace MBusino/#, ohne initiale Retained-Zustellung. Discovery unter homeassistant/# separat erfassen; bisher nicht enthalten.
+
+| Messgröße | v1.0.2 (60 s) | v1.3.4 (300 s) | v1.3.4 pro Minute |
+| --- | ---: | ---: | ---: |
+| Settings | 138 | 720 | 144 |
+| Debug | 22 | 110 | 22 |
+| Zählerdaten | 190 | 562 | 112,4 |
+| Gesamt | 350 | 1392 | 278,4 |
+
+v1.3.4: jeweils 281 Nachrichten pro Zähler; je 5 JSON-Pakete, 5 Header-Runden, 4 Einzelmesswert-Runden bei Zähler 1. Verdacht: Discovery-Zyklus überspringt Messwerte; Quellcodezweig bestätigt, korrelierte Laufzeitmessung noch offen. Alte und neue Messdauer unterscheiden sich; beobachtete Reduktion 20,5 %, keine kontrollierte kausale CPU-Aussage.
+FreeHeap v1.0.2: 174632 B, minFreeHeap 166552 B. Vergleichswert v1.3.4 fehlt.
+Historische System-CPU-Stichprobe (vor MBusino-Update und OpenDTU-Intervalländerung): HA Core 5,83 %, Mosquitto 1,22 %; keine isolierte MBusino-Referenz.
+
+Quellcode-Referenzen v1.3.4:
+- [Settings alle 10 s](https://github.com/Zeppelin500/MBusino/blob/v1.3.4/src/MBusinoNano5S/MBusinoNano5S.ino#L702)
+- [Debug](https://github.com/Zeppelin500/MBusino/blob/v1.3.4/src/MBusinoNano5S/MBusinoNano5S.ino#L779)
+- [JSON](https://github.com/Zeppelin500/MBusino/blob/v1.3.4/src/MBusinoNano5S/MBusinoNano5S.ino#L941)
+- [Discovery/Einzelwerte](https://github.com/Zeppelin500/MBusino/blob/v1.3.4/src/MBusinoNano5S/MBusinoNano5S.ino#L1009)
+- [Autodiscovery](https://github.com/Zeppelin500/MBusino/blob/v1.3.4/src/MBusinoNano5S/autodiscover.h)
+
+## V0 – Entwicklungsumgebung und Baseline (intern)
+
+Status: IN ARBEIT
+Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmware-ci)
+
+- [x] Fork erstellen und Zugriff prüfen.
+- [x] Offizielle Firmware v1.3.4 als Referenz festlegen.
+- [x] Referenzmessung MBusino/# über 300 s erfassen.
+- [x] Build-Branch von v1.3.4 erstellen.
+- [x] [Arduino-CLI-Workflow](https://github.com/Bhomas86/MBusino/blob/build/firmware-ci/.github/workflows/reference-build.yml) erstellen (Commit bb2a6a87050736ed43f58fce4a564399113ae55e).
+- [x] Zentralen Projektplan erstellen.
+- [ ] GitHub Actions aktivieren und ersten Lauf nachweisen.
+- [ ] Unveränderten Nano5S-Quellcode erfolgreich kompilieren, OTA-BIN und SHA256 als Artefakt prüfen.
+- [ ] Arduino-CLI-Version und sämtliche Abhängigkeiten eindeutig festlegen; Async-Bibliotheksversionen aktuell gewählt, nicht als Originalversionen bestätigt.
+- [ ] Flash-/OTA-Partitionsgrößen, RAM-Bedarf, Wiederherstellung per USB und Original-BIN prüfen.
+- [ ] Einstellungen und HA-Entitätszuordnungen sichern (lokal, ohne Geheimnisse im Repository).
+- [ ] Referenz-JSON und anonymisierte Discovery-Payloads sichern; benötigte Messwerte, COP und Energiehistorie verifizieren.
+- [ ] Reproduzierbare Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery, CPU, Heap, Aktualisierungsabstände) dokumentieren.
+- [ ] Separaten Testbroker und ggf. separate HA-Testinstanz für Discovery/Migration vorbereiten.
+- [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
+- [ ] Build-Matrix für alle sechs offiziell unterstützten Firmwarevarianten ermitteln und erfolgreich ausführen.
+
+Abnahme V0: dokumentierter erfolgreicher Referenzbuild mit passenden Artefakten; sichere Rückkehrmöglichkeit; belastbare Messbasis; Hardware- und HA-Funktionen bestätigt.
+
+## PR 1 – MQTT- und Ressourcenoptimierung
+
+### V1 – Einstellungen und Debug
+
+Status: GEPLANT
+Arbeitsbranch (geplant): feature/mqtt-diagnostics
+
+Ziel: unnötige Diagnose-Publishes verringern, ohne Zählermessungen oder bestehende MQTT-Clients zu beeinträchtigen.
+
+- [ ] Statische Einstellungen bei Verbindungsaufbau, Änderung und optional auf Anforderung veröffentlichen; Retain-/Reconnect-Verhalten definieren.
+- [ ] Separates konfigurierbares Diagnoseintervall einführen (Vorschlag: 60 s im optimierten Modus; Legacy-Standard 10 s).
+- [ ] Dynamische Werte wie RSSI, Heap und Reconnect-Zähler separat behandeln; Status-/Fehlernachrichten erhalten.
+- [ ] Reguläre MQTT-Debug-Nachrichten optional deaktivierbar machen; echte Fehler und lokale Debug-Webseite erhalten.
+- [ ] Einstellungen in Weboberfläche und persistenter Konfiguration ergänzen, alte EEPROM-Daten sicher migrieren, Grenzen und Defaultwerte validieren.
+- [ ] Einzelne Änderungen separat messen; MQTT-Namen und Standardverhalten für Bestandsinstallationen erhalten.
+- [ ] Neustart, MQTT-Reconnect, Konfigurationsänderung und Fehlerfall testen.
+
+Abnahme V1: identische Zählerwerte und Abfrageintervalle, keine verlorenen Fehler/Verfügbarkeitsmeldungen, Legacy-Modus funktionsgleich. Bei 60 s Settings und deaktiviertem Debug theoretisch ca. 136,4 Nachrichten/min (−51 %); tatsächliche Messung dokumentieren.
+
+### V2 – Messwerte, Einheiten, Header und Discovery
+
+Status: GEPLANT
+Arbeitsbranch (geplant): feature/mqtt-measurements
+
+- [ ] Statische Einheiten und Header-Metadaten optional bei Änderung/Verbindungsaufbau statt bei jeder Abfrage senden; neue Subscriber und retained Metadaten berücksichtigen.
+- [ ] Dynamische Header-Werte, Fehlerstatus und Zugriffs-/Telegrammstatus nicht versehentlich als statisch klassifizieren.
+- [ ] Discovery vom regulären Messwert-Publish entkoppeln; vermutete Aktualisierungslücke mit zeitlich korrelierter Messung bestätigen.
+- [ ] Unique-IDs, Discovery-Topics, Einheiten, state_class, device_class und expire_after erhalten, soweit keine begründete Fehlerkorrektur erforderlich.
+- [ ] Sensostar-Berechnung 4_power_calc, Mehrfachtelegramme, unterschiedliche Zählertypen und fehlende Werte testen.
+- [ ] MQTT-Neuverbindung, HA-Neustart, Discovery-Zyklus und Wechsel der Konfiguration testen.
+- [ ] Vorher-Nachher-Messung mit V1 durchführen.
+
+Abnahme V2: kein fehlender Messzyklus durch Discovery; bestehende Entitäten und Statistiken bleiben korrekt; reduzierte redundante Publishes. Theoretische kombinierte Zielgröße ca. 98/min vor zusätzlichem Discovery-Verkehr und nach bisheriger Stichprobe; nicht als garantierter Zielwert.
+
+### V3 – Optionaler JSON-Übertragungsmodus
+
+Status: GEPLANT
+Arbeitsbranch (geplant): feature/mqtt-json
+
+- [ ] Vorhandenes jsonstring-Format und Größenlimits analysieren; stabiles dokumentiertes Schema festlegen.
+- [ ] Legacy- und JSON-Modus (optional paralleler Migrationsmodus) definieren. Legacy bleibt Standard; JSON-only ersetzt Einzelpublishes, nicht bloß zusätzliche JSON-Nachrichten.
+- [ ] Pro Zähler vollständige konsistente Datensätze veröffentlichen; mehrteilige Telegramme korrekt zusammenführen und Teildatensätze/Fehler kennzeichnen.
+- [ ] Berechnete Leistung 4_power_calc, Header, Einheiten, Fehler und Verfügbarkeit berücksichtigen.
+- [ ] HA-Discovery mit gemeinsamem state_topic und passenden value_templates erstellen; Unique-IDs erhalten.
+- [ ] Moduswechsel in beide Richtungen mit HA testen, alte retained Discovery-Einträge gezielt aktualisieren; keine Duplikate oder Verlust der Historie.
+- [ ] MQTT-Paketgrenzen, ArduinoJson-Puffer, Heap/Fragmentierung, Parsingkosten und Datenmenge prüfen; Übergrößen sicher behandeln.
+- [ ] Tests mit unterschiedlichen Zählern, fehlenden Werten, Mehrfachtelegrammen, Reconnect, HA-Neustart und längerer Laufzeit.
+- [ ] Nachrichtenanzahl, Bytes, CPU und Heap im Vergleich zu Legacy dokumentieren.
+
+Abnahme V3: alle benötigten HA-Entitäten funktionieren in beiden Modi; JSON-only reduziert Publish-Anzahl deutlich ohne Datenverlust oder unvertretbaren RAM-/CPU-Anstieg. Idealisierte 3 Nachrichten/min nur bei 2 Zählerpaketen plus 1 gebündelten Diagnosepaket/min; Status, Discovery, Fehler und weitere Sensoren erhöhen die reale Rate.
+
+### PR 1 – Freigabe
+
+- [ ] V1 vollständig abgenommen.
+- [ ] V2 vollständig abgenommen.
+- [ ] V3 vollständig abgenommen.
+- [ ] Gemeinsame Regressionstests und alle offiziellen Build-Varianten erfolgreich.
+- [ ] Dokumentation, Changelog, Migration, Messvergleich und Testnachweise erstellt.
+- [ ] Upstream-Zielbranch und sauberer Diff ohne interne Dateien geprüft.
+- [ ] PR durch Nutzer freigegeben und eingereicht.
+- [ ] Maintainer-Feedback / Merge dokumentiert.
+
+## PR 2 / V4 – Home-Assistant-Gerätehierarchie
+
+Status: GEPLANT
+Arbeitsbranch (geplant): feature/ha-device-hierarchy
+
+Ziel: MBusino als Gateway und je M-Bus-Zähler ein eigenständiges HA-Gerät mit frei konfigurierbarem Namen, analog OpenDTU. Beispiel: Wärmezähler Heizung und Wärmezähler Warmwasserspeicher. Tatsächliche Zuordnung von Adresse 1/2 vor Konfiguration prüfen.
+
+- [ ] Optionale getrennte HA-Geräte für alle bis zu fünf unterstützten Zähler; Namen je Adresse/Slot in Weboberfläche konfigurierbar, sinnvoller Fallback bei leerem Namen.
+- [ ] Persistente Namen mit sicherer Migration, Längenbegrenzung und korrektem JSON-/HTML-Escaping (Umlaute, Anführungszeichen).
+- [ ] Stabile Geräte-Identifier unabhängig vom Anzeigenamen; eindeutige Identität je Gateway/Zähler; Adressänderung und Entfernen eines Zählers definieren.
+- [ ] Gateway als eigenes HA-Gerät (mit mindestens einer eigenen Entität), via_device-Verknüpfung zu den Zählern.
+- [ ] Alle jeweiligen Messwerte und Header dem passenden Zähler zuordnen; Gateway-Diagnose separat. OneWire/BME-Zuordnung für andere Varianten kompatibel lassen.
+- [ ] Verständliche Entitätsnamen ohne überflüssige Adresspräfixe; eindeutige Namen bei wiederholten/historischen Records.
+- [ ] Hersteller/Seriennummer nur aus verifizierten Header-Daten; Firmwareversion und Konfigurationslink am Gateway.
+- [ ] Diagnoseentitäten passend kategorisieren; historische Werte optional deaktivieren, niemals ungefragt vorhandene Nutzerentitäten löschen/deaktivieren.
+- [ ] Bestehende Unique-IDs, Discovery-Topics, Entitäts-IDs, Automationen und Statistikzuordnung bei Migration überprüfen.
+- [ ] Per-Zähler-Verfügbarkeit und Gateway-Verfügbarkeit sinnvoll erhalten.
+- [ ] Legacy-Gruppierung als Standard bzw. Rückfallmodus; Migration, Umbenennung, Rückwechsel, Neustart und Entfernen testen.
+- [ ] Eigenständigen Build ohne PR 1 und kombinierten Test mit JSON-Modus durchführen.
+
+Abnahme V4: zwei vorhandene Zähler erscheinen als eigene benannte HA-Geräte mit Gateway-Beziehung. Keine Duplikate, keine ungewollte Änderung bestehender Entity-IDs oder Verlust der Statistik. HA-UI muss die Gerätebeziehung anzeigen; konkrete Darstellung abhängig von HA-Version.
+
+### PR 2 – Freigabe
+
+- [ ] V4 vollständig abgenommen.
+- [ ] Alle betroffenen Build-Varianten und Regressionstests erfolgreich.
+- [ ] Dokumentation, Changelog, Screenshots und Migrationstest erstellt.
+- [ ] Eigenständiger Diff gegen Upstream ohne PR-1-Abhängigkeit geprüft.
+- [ ] PR durch Nutzer freigegeben und eingereicht.
+- [ ] Maintainer-Feedback / Merge dokumentiert.
+
+## PR 3 / V5 – Home-Assistant-Firmwareupdates
+
+Status: GEPLANT
+Arbeitsbranch (geplant): feature/ha-firmware-update
+
+Ziel: native MQTT-Update-Entität am Gateway, manuelle Installation über HA, optional automatische Installation stabiler Releases auch ohne laufendes HA. Kein zusätzlicher HACS-Baustein.
+
+- [ ] HA MQTT Update-Discovery und State-/Command-Schema validieren: installierte/verfügbare Version, Release-URL, Hinweise, Fortschritt, Fehlerstatus.
+- [ ] Release-Erkennung für alle unterstützten Hardwarevarianten und stabile Versionsvergleiche (inkl. v-Präfix, Pre-Releases) festlegen.
+- [ ] Vertrauenswürdiges Release-Manifest mit eindeutiger Hardware/Firmwarevariante, Version, URL, Größe, Prüfsumme; ggf. signierte Metadaten; mit Maintainer abstimmen.
+- [ ] Sicheren HTTPS-Download mit Zertifikatsprüfung, Redirect-/Timeout-/Größenlimits, Integritätsprüfung und Variantenprüfung implementieren. Keine unsichere TLS-Abkürzung.
+- [ ] Flash-Layout und freie OTA-Partition sowie Heap vor Installation prüfen; Upload streamen statt ganze BIN im RAM halten.
+- [ ] Nicht blockierende bzw. kontrollierte OTA-Zustandsmaschine; parallele Installation verhindern, Status anzeigen, MQTT-Verfügbarkeit korrekt melden.
+- [ ] Automatische Prüfung (Vorschlag 24 h, konfigurierbar) und opt-in Auto-Update als Web-Option und HA-Switch. Auto-Install standardmäßig aus; nur stabile offizielle Releases; optional Zeitfenster.
+- [ ] MQTT-Installationsbefehle nicht retained; alte/replayed Befehle auch auf Empfängerseite sicher ignorieren bzw. durch versionsbezogene idempotente Befehle absichern. Broker-ACLs dokumentieren.
+- [ ] Fehlerfälle testen: kein Internet/DNS, ungültiges Zertifikat, falsche Variante, beschädigte BIN, unzureichender Flash/Heap, Verbindungsabbruch, Stromausfall, Downgrade, wiederholte Befehle.
+- [ ] Konfiguration bei Upgrade erhalten; Bootbestätigung/Rollback prüfen, soweit Plattform unterstützt; andernfalls sichere USB-Wiederherstellung dokumentieren.
+- [ ] Bestehenden manuellen Web-OTA-Weg erhalten; Experimental-/Fork-Builds nicht versehentlich als offizielles Stable veröffentlichen.
+- [ ] Eigenständigen Build ohne PR 1/2 sowie kombinierten Test mit beiden durchführen.
+
+Abnahme V5: korrektes Updateangebot und sichere manuelle Installation einer passenden Test-Firmware; opt-in Auto-Update erfolgreich getestet; alle Negativtests bestehen. Kein automatischer Installationsmodus freigeben, solange Integrität, Flash-Kompatibilität und Wiederherstellung nicht nachgewiesen sind. Internetzugriff, Manifest-Veröffentlichung und Rollback-Unterstützung sind noch offene Voraussetzungen.
+
+### PR 3 – Freigabe
+
+- [ ] V5 vollständig abgenommen.
+- [ ] Alle betroffenen Build-Varianten und Regressionstests erfolgreich.
+- [ ] Sicherheits-/OTA-Testnachweise, Dokumentation und Changelog erstellt.
+- [ ] Eigenständiger Diff gegen Upstream geprüft.
+- [ ] PR durch Nutzer freigegeben und eingereicht.
+- [ ] Maintainer-Feedback / Merge dokumentiert.
+
+## Gemeinsames Testprotokoll
+
+Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA256. Zuerst Testbroker/HA-Testinstanz nutzen; erst dann produktives Gerät per OTA aktualisieren. Originalfirmware und Rückweg bereithalten. Abfrageintervall 30 s und zwei Zähler konstant halten. Andere HA-/MQTT-Last und Betriebszustand protokollieren. Mindestens drei vergleichbare 5-min-Messungen je Variante anstreben, zusätzlich 24–48 h Langzeittest vor PR-Freigabe.
+
+| Prüfkriterium | Referenz v1.3.4 | V1 | V2 | V3 | V4 | V5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| MBusino/# Nachrichten/5 min | 1392 (1 Messung) | — | — | — | — | — |
+| Settings / Debug / Zähler je 5 min | 720 / 110 / 562 | — | — | — | — | — |
+| Discovery-Nachrichten | offen | — | — | — | — | — |
+| Topic-/Payload-Bytes, Broker-Netzwerkbytes | offen | — | — | — | — | — |
+| HA Core / Mosquitto CPU, vergleichbare Last | offen | — | — | — | — | — |
+| FreeHeap / minFreeHeap | offen | — | — | — | — | — |
+| Zählerwerte/Intervall/COP | offen | — | — | — | — | — |
+| HA-Entitäten/Unique-IDs/Statistik | offen | — | — | — | — | — |
+| Reconnect/Neustart/Fehler | offen | — | — | — | — | — |
+| Langzeittest | offen | — | — | — | — | — |
+| Build / Commit / Artefakt / SHA256 | offizielles Release; eigener Build offen | — | — | — | — | — |
+
+Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus Publish-Anzahlen ableiten. Alle sechs Firmwarevarianten kompilieren; nur tatsächlich getestete Hardware als getestet bezeichnen.
+
+## Status und Änderungsprotokoll
+
+| Paket | Status | Nächster Nachweis |
+| --- | --- | --- |
+| V0 | In Arbeit | Erster erfolgreicher Referenzbuild |
+| V1 | Geplant | Design und Tests für Settings/Debug |
+| V2 | Geplant | Discovery-Laufzeitmessung und Metadatenstrategie |
+| V3 | Geplant | JSON-Referenzdatensatz und Schema |
+| V4 | Geplant | HA-Geräte-/Entitätsmigration |
+| V5 | Geplant | OTA-/Manifest-/Sicherheitskonzept |
+| PR 1–3 | Nicht eingereicht | Abnahme und Nutzerfreigabe |
+
+- 2026-12-04: Ausgangsmessungen, Update auf v1.3.4, Quellcodebefunde, Fork und Referenzbuild-Workflow dokumentiert.
+- 2026-12-04: Projektplan mit fünf Funktionspaketen und genau drei Upstream-PRs (V1–V3, V4, V5) angelegt. Kein erfolgreicher eigener Build nachgewiesen; keine Funktionsänderungen und keine Upstream-PRs.
