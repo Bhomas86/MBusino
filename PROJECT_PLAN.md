@@ -65,6 +65,7 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Offizielle Nano5S-Partitionstabelle und Build-Größen prüfen: je OTA-Slot 1310720 B, BIN 1289184 B, Reserve 21536 B; statischer RAM 61720 B von 327680 B.
 - [ ] Tatsächliche Gerätepartitionierung, USB-Wiederherstellung, Original-BIN lokal und Laufzeit-Heap prüfen.
 - [ ] Einstellungen und HA-Entitätszuordnungen sichern (lokal, ohne Geheimnisse im Repository).
+- [x] HA-Zustandsstichprobe: 52 aktive MQTT-Sensoren mit MBusino im Entity-ID-Namen, 26 je Zähler (16 Records inkl. berechneter Leistung + 10 Header), alle mit gültigem Zustand.
 - [ ] Referenz-JSON und anonymisierte Discovery-Payloads sichern; benötigte Messwerte, COP und Energiehistorie verifizieren.
 - [x] [Read-only-Messscript](tools/measure-mqtt.sh) und [lokales V0-Testprotokoll](V0_TEST_PROTOCOL.md) vorbereitet; Script am produktiven Broker erfolgreich ausgeführt (301 s, 1500 Nachrichten).
 - [x] Erste erweiterte Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery) dokumentieren.
@@ -213,8 +214,8 @@ Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA
 | Topic-/Payload-Bytes, Broker-Netzwerkbytes | 48650 / 33769 B in 301 s; Netzwerkbytes offen | — | — | — | — | — |
 | HA Core / Mosquitto CPU, vergleichbare Last | offen | — | — | — | — | — |
 | FreeHeap / minFreeHeap | 169792 / 159116 B (Stichprobe) | — | — | — | — | — |
-| Zählerwerte/Intervall/COP | offen | — | — | — | — | — |
-| HA-Entitäten/Unique-IDs/Statistik | offen | — | — | — | — | — |
+| Zählerwerte/Intervall/COP | HA-Stichprobe gültig; MQTT-Zeitabstände/COP offen | — | — | — | — | — |
+| HA-Entitäten/Unique-IDs/Statistik | 52 gefilterte Sensoren gültig; Unique-IDs/Statistik offen | — | — | — | — | — |
 | Reconnect/Neustart/Fehler | offen | — | — | — | — | — |
 | Langzeittest | offen | — | — | — | — | — |
 | Build / Commit / Artefakt / SHA256 | offizielles Release; eigener Build offen | — | — | — | — | — |
@@ -242,3 +243,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Erweiterte Referenzmessung im Normalbetrieb, v1.3.4, 301 s: 1500 Nachrichten (299,00/min), keine Discovery-Nachricht beobachtet. Zähler 1: 335 Nachrichten / 14954 Payload-B / 13640 Topic-B; Zähler 2: 335 / 14865 / 13640; Debug: 110 / 110 / 3250; Settings: 720 / 3840 / 18120. Gesamt 33769 Payload-B + 48650 Topic-B = 82419 B; 59,0 % Topic-Namen. Keine Netzwerkheader/Fan-out erfasst. Gegenüber erster 300-s-Messung 54 zusätzliche Einzelpublishes pro Zähler; passt zur vermuteten Discovery-Unterbrechung, gezielte Korrelation fehlt. Weitere zwei Wiederholungen, Heap, CPU, Aktualisierungsabstände und lokale Tests offen.
 
 - 2026-12-04: Laufzeitparameter bestätigt: Firmware 1.3.4, mbusInterval 30000 ms, slaves 2, freeHeap 169792 B, minFreeHeap 159116 B. Erste Heap-Referenz erfasst; Langzeitverlauf und kontrollierter Vergleich offen. Keine Firmwareänderung.
+
+- 2026-12-04: HA-Zustandsstichprobe: 52 Sensoren (je 16 Messwert-/Record- und 10 Header-Entitäten pro Adresse), keine unknown/unavailable in dieser Auswahl. Abfrage filtert nach MBusino im MQTT-Entity-ID-Namen und kann umbenannte/deaktivierte Entitäten nicht erfassen. Beide Access Counter aktualisiert; bei unveränderten Messwerten teils mehrere Stunden alte last_reported-Zeitstempel. HA dokumentiert, dass MQTT ohne force_update last_reported bei unverändertem Zustand nicht fortschreibt (https://www.home-assistant.io/integrations/mqtt/). Daher kein Nachweis für fehlende Telegramme; direkte MQTT-Zeitstempel pro Topic messen. force_update nicht aktivieren, um unnötige State-Writes zu vermeiden. Beide Header melden permanent_error=on, status=8, temporary_error=off, battery_low=off; Record error_flags=96. Ursache/Modellabhängigkeit und Anzeige am physischen Zähler ungeklärt, kein Nachweis für Firmwarefehler. Private Seriennummern, Verbrauchsstände und andere Rohmesswerte bewusst nicht ins öffentliche Repository übernommen. COP, Statistik, vollständige Registry-Sicherung und direkte Aktualisierungsintervalle offen.
