@@ -1,0 +1,102 @@
+[
+  {
+    "topic": "homeassistant/sensor/MBusino/1_2_energy/config",
+    "payload": {
+      "unique_id": "MBusino_1_2_energy",
+      "default_entity_id": "sensor.MBusino_1_2_energy",
+      "state_topic": "MBusino/MBus/SlaveAddress1/2_energy",
+      "name": "Addr1_2_energy",
+      "value_template": "{{value_json}}",
+      "unit_of_meas": "Wh",
+      "state_class": "total_increasing",
+      "device": {
+        "ids": [
+          "MBusino"
+        ],
+        "name": "MBusino",
+        "manufacturer": "MBusino",
+        "mdl": "V1.3.4"
+      },
+      "availability_topic": "MBusino/status",
+      "payload_available": "online",
+      "payload_not_available": "offline",
+      "availability_mode": "all",
+      "device_class": "energy",
+      "expire_after": 180
+    }
+  },
+  {
+    "topic": "homeassistant/sensor/MBusino/1_4_power_calc/config",
+    "payload": {
+      "unique_id": "MBusino_1_4_power_calc",
+      "default_entity_id": "sensor.MBusino_1_4_power_calc",
+      "state_topic": "MBusino/MBus/SlaveAddress1/4_power_calc",
+      "name": "Addr1_4_power_calc",
+      "value_template": "{{value_json}}",
+      "unit_of_meas": "W",
+      "state_class": "measurement",
+      "device": {
+        "ids": [
+          "MBusino"
+        ],
+        "name": "MBusino",
+        "manufacturer": "MBusino",
+        "mdl": "V1.3.4"
+      },
+      "availability_topic": "MBusino/status",
+      "payload_available": "online",
+      "payload_not_available": "offline",
+      "availability_mode": "all",
+      "device_class": "power",
+      "expire_after": 180
+    }
+  },
+  {
+    "topic": "homeassistant/sensor/MBusino/2_2_energy/config",
+    "payload": {
+      "unique_id": "MBusino_2_2_energy",
+      "default_entity_id": "sensor.MBusino_2_2_energy",
+      "state_topic": "MBusino/MBus/SlaveAddress2/2_energy",
+      "name": "Addr2_2_energy",
+      "value_template": "{{value_json}}",
+      "unit_of_meas": "Wh",
+      "state_class": "total_increasing",
+      "device": {
+        "ids": [
+          "MBusino"
+        ],
+        "name": "MBusino",
+        "manufacturer": "MBusino",
+        "mdl": "V1.3.4"
+      },
+      "availability_topic": "MBusino/status",
+      "payload_available": "online",
+      "payload_not_available": "offline",
+      "availability_mode": "all",
+      "device_class": "energy",
+      "expire_after": 180
+    }
+  },
+  {
+    "topic": "homeassistant/sensor/MBusino/header_1_status/config",
+    "payload": {
+      "unique_id": "MBusino_header_1_status",
+      "default_entity_id": "sensor.MBusino_header_1_status",
+      "state_topic": "MBusino/MBus/SlaveAddress1/header/status",
+      "name": "Addr1_status",
+      "value_template": "{{value}}",
+      "device": {
+        "ids": [
+          "MBusino"
+        ],
+        "name": "MBusino",
+        "manufacturer": "MBusino",
+        "mdl": "V1.3.4"
+      },
+      "availability_topic": "MBusino/status",
+      "payload_available": "online",
+      "payload_not_available": "offline",
+      "availability_mode": "all"
+    }
+  }
+]
