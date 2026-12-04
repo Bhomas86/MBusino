@@ -66,12 +66,13 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [ ] Tatsächliche Gerätepartitionierung, USB-Wiederherstellung, Original-BIN lokal und Laufzeit-Heap prüfen.
 - [ ] Einstellungen und HA-Entitätszuordnungen sichern (lokal, ohne Geheimnisse im Repository).
 - [ ] Referenz-JSON und anonymisierte Discovery-Payloads sichern; benötigte Messwerte, COP und Energiehistorie verifizieren.
-- [x] [Read-only-Messscript](tools/measure-mqtt.sh) und [lokales V0-Testprotokoll](V0_TEST_PROTOCOL.md) vorbereitet; Script noch nicht am echten Broker ausgeführt.
-- [ ] Reproduzierbare Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery, CPU, Heap, Aktualisierungsabstände) dokumentieren.
+- [x] [Read-only-Messscript](tools/measure-mqtt.sh) und [lokales V0-Testprotokoll](V0_TEST_PROTOCOL.md) vorbereitet; Script am produktiven Broker erfolgreich ausgeführt (301 s, 1500 Nachrichten).
+- [x] Erste erweiterte Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery) dokumentieren.
+- [ ] Zwei weitere vergleichbare erweiterte Referenzmessungen sowie CPU, Heap und Aktualisierungsabstände dokumentieren.
 - [ ] Separaten Testbroker und ggf. separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
-- [ ] Alle sechs Matrix-Builds erfolgreich ausführen: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440).
+- [x] Alle sechs Matrix-Builds erfolgreich ausgeführt: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440); sechs Artefakte vorhanden, Nano5S-BIN im CI erfolgreich gegen SHA256SUMS geprüft.
 
 Abnahme V0: dokumentierter erfolgreicher Referenzbuild mit passenden Artefakten; sichere Rückkehrmöglichkeit; belastbare Messbasis; Hardware- und HA-Funktionen bestätigt.
 
@@ -205,10 +206,10 @@ Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA
 
 | Prüfkriterium | Referenz v1.3.4 | V1 | V2 | V3 | V4 | V5 |
 | --- | --- | --- | --- | --- | --- | --- |
-| MBusino/# Nachrichten/5 min | 1392 (1 Messung) | — | — | — | — | — |
-| Settings / Debug / Zähler je 5 min | 720 / 110 / 562 | — | — | — | — | — |
-| Discovery-Nachrichten | offen | — | — | — | — | — |
-| Topic-/Payload-Bytes, Broker-Netzwerkbytes | offen | — | — | — | — | — |
+| MBusino/# Nachrichten/5 min | 1392/300 s; 1500/301 s | — | — | — | — | — |
+| Settings / Debug / Zähler je 5 min | 720 / 110 / 562 (300 s); 720 / 110 / 670 (301 s) | — | — | — | — | — |
+| Discovery-Nachrichten | 0 in 301 s beobachtet; gezielter Discovery-Test offen | — | — | — | — | — |
+| Topic-/Payload-Bytes, Broker-Netzwerkbytes | 48650 / 33769 B in 301 s; Netzwerkbytes offen | — | — | — | — | — |
 | HA Core / Mosquitto CPU, vergleichbare Last | offen | — | — | — | — | — |
 | FreeHeap / minFreeHeap | offen | — | — | — | — | — |
 | Zählerwerte/Intervall/COP | offen | — | — | — | — | — |
@@ -223,7 +224,7 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 
 | Paket | Status | Nächster Nachweis |
 | --- | --- | --- |
-| V0 | In Arbeit | Matrix-Builds, lokale Baseline, Artefaktprüfung und Hardwaretest |
+| V0 | In Arbeit | Weitere Baseline-Messungen, lokale Artefaktprüfung und Hardwaretest |
 | V1 | Geplant | Design und Tests für Settings/Debug |
 | V2 | Geplant | Discovery-Laufzeitmessung und Metadatenstrategie |
 | V3 | Geplant | JSON-Referenzdatensatz und Schema |
@@ -235,3 +236,6 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Projektplan mit fünf Funktionspaketen und genau drei Upstream-PRs (V1–V3, V4, V5) angelegt. Kein erfolgreicher eigener Build nachgewiesen; keine Funktionsänderungen und keine Upstream-PRs.
 
 - 2026-12-04: Erster Referenzbuild erfolgreich (Run 47304681408, Artefakt 15825931866, ZIP SHA256 dfedbac6468e819f3395a3fbe5d19c0128c754bacb0f94f0b23ca5c11599b3ca). BIN 1289184 B, Flashreserve 21536 B, statischer RAM 61720 B. ZIP-Metadaten und Build-Log geprüft, BIN-Prüfsumme lokal noch offen. CLI 1.6.0 gepinnt, sechs Varianten im Matrix-Workflow ergänzt. Read-only-Messscript und V0-Testprotokoll angelegt. Matrix-Status zum Zeitpunkt der Prüfung: MBusinoNano5S / c3: in_progress; MBusinoNano / c3: in_progress; MBusino5S / s2: in_progress; MBusino5S / esp8266: success; MBusino / s2: in_progress; MBusino / esp8266: success. Kein Hardwaretest und keine Funktionsänderung.
+
+- 2026-12-04: Alle sechs Matrix-Builds erfolgreich, sechs Artefakte vorhanden ([Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440)). Nano5S-Artefakt [15825838671](https://github.com/Bhomas86/MBusino/actions/runs/47306292440/artifacts/15825838671), BIN 1289184 B, CI-SHA256 ed2a8e74ca49ba2bb14f68ff69b1e3ef9a3eb871810a2d5d463b407d82428f8c; Prüfung im CI OK, lokale Prüfung/Hardwaretest offen.
+- 2026-12-04: Erweiterte Referenzmessung im Normalbetrieb, v1.3.4, 301 s: 1500 Nachrichten (299,00/min), keine Discovery-Nachricht beobachtet. Zähler 1: 335 Nachrichten / 14954 Payload-B / 13640 Topic-B; Zähler 2: 335 / 14865 / 13640; Debug: 110 / 110 / 3250; Settings: 720 / 3840 / 18120. Gesamt 33769 Payload-B + 48650 Topic-B = 82419 B; 59,0 % Topic-Namen. Keine Netzwerkheader/Fan-out erfasst. Gegenüber erster 300-s-Messung 54 zusätzliche Einzelpublishes pro Zähler; passt zur vermuteten Discovery-Unterbrechung, gezielte Korrelation fehlt. Weitere zwei Wiederholungen, Heap, CPU, Aktualisierungsabstände und lokale Tests offen.
