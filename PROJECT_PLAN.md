@@ -79,7 +79,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] MQTT-Aktualisierungsabstände direkt gemessen: je Zähler 60 s, Versatz 30 s; unveränderte Werte werden ebenfalls übertragen.
 - [x] Erste CPU-Referenzmessung HA Core/Mosquitto dokumentiert: 20 Stichproben, 343 s zwischen erster und letzter Stichprobe, Mittelwerte 7,10 % / 0,66 %. [CSV-Rohmesswerte](tests/baselines/2026-12-04-v1.3.4-cpu.csv).
 - [x] Zweite erweiterte MQTT-Referenzmessung dokumentiert: 1500 Nachrichten in 301 s, 33777 Payload-B, 48650 Topic-B.
-- [ ] Dritte erweiterte MQTT-Referenzmessung und Heap-Verlauf dokumentieren.
+- [x] Dritte erweiterte MQTT-Referenzmessung dokumentiert; alle drei Wiederholungen mit je 1500 Nachrichten abgeschlossen. [CSV](tests/baselines/2026-12-04-v1.3.4-mqtt.csv).
+- [ ] Heap-Verlauf dokumentieren.
 - [ ] Separaten Testbroker und ggf. separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
@@ -217,10 +218,10 @@ Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA
 
 | Prüfkriterium | Referenz v1.3.4 | V1 | V2 | V3 | V4 | V5 |
 | --- | --- | --- | --- | --- | --- | --- |
-| MBusino/# Nachrichten/5 min | 1392/300 s; 1500/301 s (2 erweiterte Messungen) | — | — | — | — | — |
-| Settings / Debug / Zähler je 5 min | 720 / 110 / 562 (300 s); 720 / 110 / 670 (beide 301-s-Messungen) | — | — | — | — | — |
-| Discovery-Nachrichten | 0 in beiden 301-s-Messungen beobachtet; gezielter Discovery-Test offen | — | — | — | — | — |
-| Topic-/Payload-Bytes, Broker-Netzwerkbytes | 48650 / 33769 B und 48650 / 33777 B in je 301 s; Netzwerkbytes offen | — | — | — | — | — |
+| MBusino/# Nachrichten/5 min | 1392/300 s; 1500 je Messung (301/301/300 s; 3 erweiterte Messungen), 299,33/min | — | — | — | — | — |
+| Settings / Debug / Zähler je 5 min | 720 / 110 / 562 (300 s); 720 / 110 / 670 (alle drei erweiterten Messungen) | — | — | — | — | — |
+| Discovery-Nachrichten | 0 in allen drei erweiterten Messungen beobachtet; gezielter Discovery-Test offen | — | — | — | — | — |
+| Topic-/Payload-Bytes, Broker-Netzwerkbytes | 48650 / 33775 B im Mittel (3 Messungen); Netzwerkbytes offen | — | — | — | — | — |
 | HA Core / Mosquitto CPU, vergleichbare Last | 7,10 % / 0,66 % (20 Stichproben; Systemlast, Vergleich unter gleichen Bedingungen offen) | — | — | — | — | — |
 | FreeHeap / minFreeHeap | 169792 / 159116 B (Stichprobe) | — | — | — | — | — |
 | Zählerwerte/Intervall/COP | HA-Stichprobe gültig; 60 s je Zähler, 30 s Versatz bestätigt; COP offen | — | — | — | — | — |
@@ -272,3 +273,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Erste CPU-Referenz v1.3.4 erfasst: 19:58:19–20:04:02 lokale Zeit (343 s, 20 Stichproben, Abstand meist 18 s inkl. Befehlslaufzeit). HA Core Mittel 7,0965 %, Min 1,61 %, Max 19,26 %; Mosquitto Mittel 0,6585 %, Min 0,02 %, Max 4,20 %. Arithmetische Mittel der Stichproben, keine kontinuierliche Lastmessung. [CSV](tests/baselines/2026-12-04-v1.3.4-cpu.csv). Historische Systemwerte 5,83 %/1,22 % stammen aus anderen Betriebsbedingungen; keine isolierte MBusino-Einsparung ableitbar. Weitere MQTT-Wiederholungen, Heap-Verlauf, COP/Statistik und lokale Testvorbereitung offen.
 
 - 2026-12-04: Zweite erweiterte MQTT-Referenzmessung v1.3.4 (301 s): Zähler 1 335 Nachrichten / 14952 Payload-B / 13640 Topic-B; Zähler 2 335 / 14875 / 13640; Debug 110 / 110 / 3250; Settings 720 / 3840 / 18120. Gesamt 1500 Nachrichten (299,00/min), 33777 Payload-B + 48650 Topic-B = 82427 B; keine Discovery-Nachrichten beobachtet. Nachrichtenanzahl und Topic-Bytes identisch zur ersten erweiterten Messung; Nutzdaten +8 B. Settings+Debug 830/1500 = 55,33 % der Nachrichten. Dritte Messung und Heap-Verlauf ausstehend; keine Aussage über isolierte CPU-Einsparung.
+
+- 2026-12-04: Dritte erweiterte MQTT-Messung, 300 s: Zähler 1 335 Nachrichten / 14954 Payload-B / 13640 Topic-B; Zähler 2 335 / 14875 / 13640; Debug 110 / 110 / 3250; Settings 720 / 3840 / 18120. Gesamt 1500 Nachrichten, 33779 Payload-B + 48650 Topic-B = 82429 B. Drei Messungen abgeschlossen: 4500 Nachrichten in 902 s (299,33/min), mittlere Payload 33775 B, Topic 48650 B, zusammen 82425 B je Messung, Spannweite 10 B; keine Discovery beobachtet. [CSV](tests/baselines/2026-12-04-v1.3.4-mqtt.csv). Heap-Verlauf sowie weitere lokale Abnahmeschritte offen.
