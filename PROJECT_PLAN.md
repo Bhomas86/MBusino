@@ -71,7 +71,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] MQTT-Discovery lokal erfasst (76 Nachrichten); vier repräsentative Konfigurationen geprüft und als [Discovery-Referenzfixture](tests/fixtures/discovery-v1.3.4-reference.json) gespeichert.
 - [x] 76 eindeutige Discovery-Topics bestätigt (38 pro Zähler); aktive HA-Gerätezuordnung über device_entities geprüft: 52 Entitäten (26 pro Zähler).
 - [x] HA-Geräteseite visuell geprüft: zusätzliche Records ausgegraut/ohne Messwert; Nutzer bestätigt individuell umbenannte Entitäten.
-- [ ] Registry-Zuordnung inklusive disabled_by, vorhandener Entity-IDs und individueller Anzeigenamen abschließend prüfen; COP und Energiehistorie verifizieren.
+- [x] Entity Registry geprüft: 76 MQTT-Entitäten, 52 aktiv, 24 disabled_by=user. Entity-ID, Unique-ID, individueller Anzeigename und Deaktivierungsstatus lokal als TSV gesichert.
+- [ ] COP und Energiehistorie verifizieren.
 - [x] [Read-only-Messscript](tools/measure-mqtt.sh) und [lokales V0-Testprotokoll](V0_TEST_PROTOCOL.md) vorbereitet; Script am produktiven Broker erfolgreich ausgeführt (301 s, 1500 Nachrichten).
 - [x] Erste erweiterte Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery) dokumentieren.
 - [x] Erste Laufzeit-Heap-Stichprobe v1.3.4 dokumentieren (169792 / 159116 B).
@@ -221,7 +222,7 @@ Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA
 | HA Core / Mosquitto CPU, vergleichbare Last | offen | — | — | — | — | — |
 | FreeHeap / minFreeHeap | 169792 / 159116 B (Stichprobe) | — | — | — | — | — |
 | Zählerwerte/Intervall/COP | HA-Stichprobe gültig; 60 s je Zähler, 30 s Versatz bestätigt; COP offen | — | — | — | — | — |
-| HA-Entitäten/Unique-IDs/Statistik | 52 aktive Geräteentitäten, 76 eindeutige Discovery-Topics; 24 nicht in aktiver Liste; Registry inkl. deaktivierter Entitäten/Statistik offen | — | — | — | — | — |
+| HA-Entitäten/Unique-IDs/Statistik | 76 Registry-Entitäten und Discovery-Topics; 52 aktiv, 24 disabled_by=user; lokale TSV-Referenz vorhanden; Statistik offen | — | — | — | — | — |
 | Reconnect/Neustart/Fehler | offen | — | — | — | — | — |
 | Langzeittest | offen | — | — | — | — | — |
 | Build / Commit / Artefakt / SHA256 | offizielles Release; eigener Build offen | — | — | — | — | — |
@@ -263,3 +264,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: 76 eindeutige Discovery-Topics bestätigt. device_entities() liefert 52 aktive Geräteentitäten (26 pro Zähler), alle mit gültigen Zuständen. Je Zähler fehlen in der aktiven Liste exakt Records 5 (power_max), 7 (volume_flow_max), 18–21 (tarifbezogene energy), 22–27 (volume mit subUnit/storage). Offizielle HA-Dokumentation bestätigt: device_entities schließt deaktivierte Entitäten aus, versteckte sind enthalten (https://www.home-assistant.io/template-functions/device_entities/). Daher sind deaktivierte Entitäten plausibel, aber erst Registry-Abgleich bestätigt den Status. Keine Entitäten aktiviert, gelöscht oder umbenannt; V3/V4 müssen vorhandene Unique-IDs und Benutzerentscheidungen erhalten. Keine privaten Rohwerte übernommen.
 
 - 2026-12-04: Nutzer bestätigt individuelle HA-Entitätsnamen (Heizung/Warmwasser). Geräteseite zeigt zusätzliche erwartete Records ausgegraut ohne Zustandswert; dies stützt die Vermutung deaktivierter Entitäten, exakte Registry-Felder noch nicht geprüft. V4-Abnahmekriterium ergänzt: benutzerdefinierte Anzeigenamen, Entity-IDs, Unique-IDs, Einheiten, Statistik und Aktivierungszustände bewahren; lediglich Gerätezuordnung ändern. Keine privaten Zählerstände oder Screenshots ins öffentliche Repository übernommen.
+
+- 2026-12-04: Entity-Registry-Abgleich erfolgreich: 76 MQTT-Entitäten, 52 aktiv, 24 disabled_by=user. Lokale TSV-Referenz mit Entity-ID, Unique-ID, Anzeigename und disabled_by erstellt. Keine Registry-Änderung. V3/V4-Migration muss alle 76 Entitäten einschließlich der 24 benutzerseitig deaktivierten sowie individuelle Namen und IDs erhalten. Vollständige lokale TSV nicht ins öffentliche Repository übernommen. COP, Statistik, vollständiges Backup, CPU-/Heap-Verlauf, weitere MQTT-Messungen und Hardwaretest bleiben offen.
