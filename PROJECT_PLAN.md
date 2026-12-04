@@ -60,7 +60,7 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Zentralen Projektplan erstellen.
 - [x] GitHub Actions aktivieren und ersten Lauf nachweisen: [Run 47304681408](https://github.com/Bhomas86/MBusino/actions/runs/47304681408), erfolgreich.
 - [x] Unveränderten Nano5S-Quellcode erfolgreich kompilieren; [Artefakt 15825931866](https://github.com/Bhomas86/MBusino/actions/runs/47304681408/artifacts/15825931866) vorhanden, 1289184 B BIN, SHA256SUMS im Build erzeugt.
-- [ ] Heruntergeladene OTA-BIN lokal gegen SHA256SUMS prüfen; ZIP-Metadaten allein sind kein Nachweis der BIN-Integrität.
+- [x] Heruntergeladene eigene Nano5S-OTA-BIN lokal in Termux verifiziert: SHA256 ed2a8e74ca49ba2bb14f68ff69b1e3ef9a3eb871810a2d5d463b407d82428f8c stimmt exakt mit CI-Referenz überein.
 - [x] Arduino CLI 1.6.0 und Bibliotheksversionen im Workflow festlegen; Nano5S-Abhängigkeiten durch ersten Build bestätigt. Zusätzliche Bibliotheken anderer Varianten noch im Matrix-Build zu prüfen; keine bitidentische Reproduktion behaupten.
 - [x] Offizielle Nano5S-Partitionstabelle und Build-Größen prüfen: je OTA-Slot 1310720 B, BIN 1289184 B, Reserve 21536 B; statischer RAM 61720 B von 327680 B.
 - [x] Offizielle Nano5S-OTA-BIN v1.3.4 lokal vorhanden: SHA256 stimmt mit der aus dem Upstream-Binary berechneten Prüfsumme überein; 1290688 B im Upstream.
@@ -294,3 +294,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Nutzer bestätigt lokale Sicherung der MBusino-Einstellungen und ein aktuelles vollständiges HA-Backup inklusive Datenbank. Entitätszuordnung bereits lokal vorhanden. Sicherungsinhalte nicht eingesehen und Restore nicht getestet; keine Geheimnisse oder Backup-Dateien veröffentlicht. Nächste Schritte: lokale BIN-Prüfsumme, Originalfirmware/USB-Rettungsweg, isolierter Testbroker, Hardwaretest mit COP/Statistikprüfung.
 
 - 2026-12-04: Offizielle Nano5S-OTA-BIN v1.3.4 aus Upstream-Tag verifiziert (Git-Blob a71dda1327fc9002e587640cb5d3eda11816d70d, 1290688 B, SHA256 f27637e9442f652bb3279a374308e667eae46bb52f5c152eefb109487f471cac). Nutzer hat dieselbe SHA256 lokal in Termux ermittelt. Original-OTA-Rückfalldatei damit bestätigt; selbst kompilierte BIN (1289184 B, SHA256 ed2a8e74ca49ba2bb14f68ff69b1e3ef9a3eb871810a2d5d463b407d82428f8c) lokal noch nicht bestätigt. Keine Installation; USB-Rettungsdateien/Partitionierung weiterhin offen.
+
+- 2026-12-04: Nutzer bestätigt SHA256 der lokal entpackten eigenen Nano5S-Referenz-BIN (ed2a8e74ca49ba2bb14f68ff69b1e3ef9a3eb871810a2d5d463b407d82428f8c), identisch zum Matrix-Build. Beide OTA-Dateien lokal verifiziert. Original 1290688 B, eigener Build laut CI 1289184 B, Differenz 1504 B; keine bitidentische Reproduktion und kein Nachweis funktionaler Gleichwertigkeit. USB-Rettungsdateien, tatsächliche Gerätepartitionierung, Testbroker und Hardwaretest noch offen. Keine Installation durchgeführt.
