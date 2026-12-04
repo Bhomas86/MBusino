@@ -64,7 +64,7 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Arduino CLI 1.6.0 und Bibliotheksversionen im Workflow festlegen; Nano5S-Abhängigkeiten durch ersten Build bestätigt. Zusätzliche Bibliotheken anderer Varianten noch im Matrix-Build zu prüfen; keine bitidentische Reproduktion behaupten.
 - [x] Offizielle Nano5S-Partitionstabelle und Build-Größen prüfen: je OTA-Slot 1310720 B, BIN 1289184 B, Reserve 21536 B; statischer RAM 61720 B von 327680 B.
 - [ ] Tatsächliche Gerätepartitionierung, USB-Wiederherstellung, Original-BIN lokal und Laufzeit-Heap prüfen.
-- [ ] Einstellungen und HA-Entitätszuordnungen sichern (lokal, ohne Geheimnisse im Repository).
+- [x] MBusino-Einstellungen und HA-Konfiguration lokal gesichert; Nutzer bestätigt beide Sicherungen (inkl. HA-Datenbank). Entitätszuordnung bereits als TSV erfasst. Wiederherstellung nicht praktisch getestet.
 - [x] HA-Zustandsstichprobe: 52 aktive MQTT-Sensoren mit MBusino im Entity-ID-Namen, 26 je Zähler (16 Records inkl. berechneter Leistung + 10 Header), alle mit gültigem Zustand.
 - [x] JSON-Struktur Zähler 1 erfasst und synthetisches Testfixture mit 27 Records erstellt: [sensostar-reference-synthetic.json](tests/fixtures/sensostar-reference-synthetic.json).
 - [x] JSON-Struktur Zähler 2 mit Zähler 1 verglichen: 27 Records, identische Reihenfolge/Metadaten; [zweites synthetisches Fixture](tests/fixtures/sensostar-warmwater-synthetic.json) erstellt.
@@ -240,7 +240,7 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 
 | Paket | Status | Nächster Nachweis |
 | --- | --- | --- |
-| V0 | In Arbeit | COP/Statistik, lokale Sicherung, Testbroker, Artefaktprüfung und Hardwaretest |
+| V0 | In Arbeit | Testbroker, Artefaktprüfung, USB-Wiederherstellung und Hardwaretest |
 | V1 | Geplant | Design und Tests für Settings/Debug |
 | V2 | Geplant | Discovery-Laufzeitmessung und Metadatenstrategie |
 | V3 | Geplant | JSON-Referenzdatensatz und Schema |
@@ -289,3 +289,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: COP-Referenzstichprobe im Stillstand: alle zehn abgefragten Zustände gültig, beide direkten Wärmeleistungen 0 kW, elektrische Leistungsaufnahme L1+L2 >0, Abtauung aus, COP 0. Beide direkten Leistungssensoren kW/measurement, beide power_calc W/measurement, beide Energiezähler kWh/total_increasing. Geringe negative berechnete Heizleistung beobachtet; bestehendes Vorzeichenverhalten nicht ungefragt verändern. COP nutzt direkte Wärmeleistung, nicht power_calc. COP bei aktiver Wärmeerzeugung und Energiehistorie/Statistik noch offen. Keine individuellen Verbrauchsstände oder Rohmesswerte veröffentlicht. Keine produktive Änderung.
 
 - 2026-12-04: Statistik-Übersicht in HA anhand sechs Screenshots geprüft. Sichtbare aktive Messwertstatistiken ohne Problemhinweis; Recorder-Einheiten Wh/W entsprechen Discovery-Roheinheiten, HA-Zustandsanzeige teils kWh/kW. Sichtbare Reparaturhinweise entsprechen den benutzerseitig deaktivierten Records 5, 7, 18–27 beider Zähler; genaue Meldung abgeschnitten, fehlende aktuelle Zustände bei vorhandener Historie plausible Ursache, nicht abschließend bestätigt. Keine Reparatur, keine Löschung und keine Aktivierung vorgenommen. Bestehende Warnungen als Baseline festhalten; nach Migration keine neuen Warnungen bei aktiven Entitäten, Statistik-IDs/Einheiten und kontinuierliche Energiehistorie prüfen. COP unter Last noch offen. Screenshots nicht veröffentlicht.
+
+- 2026-12-04: Nutzer bestätigt lokale Sicherung der MBusino-Einstellungen und ein aktuelles vollständiges HA-Backup inklusive Datenbank. Entitätszuordnung bereits lokal vorhanden. Sicherungsinhalte nicht eingesehen und Restore nicht getestet; keine Geheimnisse oder Backup-Dateien veröffentlicht. Nächste Schritte: lokale BIN-Prüfsumme, Originalfirmware/USB-Rettungsweg, isolierter Testbroker, Hardwaretest mit COP/Statistikprüfung.
