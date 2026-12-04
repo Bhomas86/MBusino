@@ -37,7 +37,7 @@ V0 ist interne Infrastruktur, kein eigener Upstream-PR. Die drei PRs sollen unab
 | Gesamt | 350 | 1392 | 278,4 |
 
 v1.3.4: jeweils 281 Nachrichten pro Zähler; je 5 JSON-Pakete, 5 Header-Runden, 4 Einzelmesswert-Runden bei Zähler 1. Verdacht: Discovery-Zyklus überspringt Messwerte; Quellcodezweig bestätigt, korrelierte Laufzeitmessung noch offen. Alte und neue Messdauer unterscheiden sich; beobachtete Reduktion 20,5 %, keine kontrollierte kausale CPU-Aussage.
-FreeHeap v1.0.2: 174632 B, minFreeHeap 166552 B. Vergleichswert v1.3.4 fehlt.
+FreeHeap v1.0.2: 174632 B, minFreeHeap 166552 B. v1.3.4: FreeHeap 169792 B, minFreeHeap 159116 B (2026-12-04, 2 Zähler, 30000 ms). Differenz −4840 B bzw. −7436 B; unterschiedliche Laufzeiten, keine kontrollierte kausale Aussage.
 Historische System-CPU-Stichprobe (vor MBusino-Update und OpenDTU-Intervalländerung): HA Core 5,83 %, Mosquitto 1,22 %; keine isolierte MBusino-Referenz.
 
 Quellcode-Referenzen v1.3.4:
@@ -68,7 +68,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [ ] Referenz-JSON und anonymisierte Discovery-Payloads sichern; benötigte Messwerte, COP und Energiehistorie verifizieren.
 - [x] [Read-only-Messscript](tools/measure-mqtt.sh) und [lokales V0-Testprotokoll](V0_TEST_PROTOCOL.md) vorbereitet; Script am produktiven Broker erfolgreich ausgeführt (301 s, 1500 Nachrichten).
 - [x] Erste erweiterte Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery) dokumentieren.
-- [ ] Zwei weitere vergleichbare erweiterte Referenzmessungen sowie CPU, Heap und Aktualisierungsabstände dokumentieren.
+- [x] Erste Laufzeit-Heap-Stichprobe v1.3.4 dokumentieren (169792 / 159116 B).
+- [ ] Zwei weitere vergleichbare erweiterte Referenzmessungen sowie CPU, Heap-Verlauf und Aktualisierungsabstände dokumentieren.
 - [ ] Separaten Testbroker und ggf. separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
@@ -211,7 +212,7 @@ Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA
 | Discovery-Nachrichten | 0 in 301 s beobachtet; gezielter Discovery-Test offen | — | — | — | — | — |
 | Topic-/Payload-Bytes, Broker-Netzwerkbytes | 48650 / 33769 B in 301 s; Netzwerkbytes offen | — | — | — | — | — |
 | HA Core / Mosquitto CPU, vergleichbare Last | offen | — | — | — | — | — |
-| FreeHeap / minFreeHeap | offen | — | — | — | — | — |
+| FreeHeap / minFreeHeap | 169792 / 159116 B (Stichprobe) | — | — | — | — | — |
 | Zählerwerte/Intervall/COP | offen | — | — | — | — | — |
 | HA-Entitäten/Unique-IDs/Statistik | offen | — | — | — | — | — |
 | Reconnect/Neustart/Fehler | offen | — | — | — | — | — |
@@ -239,3 +240,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 
 - 2026-12-04: Alle sechs Matrix-Builds erfolgreich, sechs Artefakte vorhanden ([Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440)). Nano5S-Artefakt [15825838671](https://github.com/Bhomas86/MBusino/actions/runs/47306292440/artifacts/15825838671), BIN 1289184 B, CI-SHA256 ed2a8e74ca49ba2bb14f68ff69b1e3ef9a3eb871810a2d5d463b407d82428f8c; Prüfung im CI OK, lokale Prüfung/Hardwaretest offen.
 - 2026-12-04: Erweiterte Referenzmessung im Normalbetrieb, v1.3.4, 301 s: 1500 Nachrichten (299,00/min), keine Discovery-Nachricht beobachtet. Zähler 1: 335 Nachrichten / 14954 Payload-B / 13640 Topic-B; Zähler 2: 335 / 14865 / 13640; Debug: 110 / 110 / 3250; Settings: 720 / 3840 / 18120. Gesamt 33769 Payload-B + 48650 Topic-B = 82419 B; 59,0 % Topic-Namen. Keine Netzwerkheader/Fan-out erfasst. Gegenüber erster 300-s-Messung 54 zusätzliche Einzelpublishes pro Zähler; passt zur vermuteten Discovery-Unterbrechung, gezielte Korrelation fehlt. Weitere zwei Wiederholungen, Heap, CPU, Aktualisierungsabstände und lokale Tests offen.
+
+- 2026-12-04: Laufzeitparameter bestätigt: Firmware 1.3.4, mbusInterval 30000 ms, slaves 2, freeHeap 169792 B, minFreeHeap 159116 B. Erste Heap-Referenz erfasst; Langzeitverlauf und kontrollierter Vergleich offen. Keine Firmwareänderung.
