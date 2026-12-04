@@ -73,7 +73,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] HA-Geräteseite visuell geprüft: zusätzliche Records ausgegraut/ohne Messwert; Nutzer bestätigt individuell umbenannte Entitäten.
 - [x] Entity Registry geprüft: 76 MQTT-Entitäten, 52 aktiv, 24 disabled_by=user. Entity-ID, Unique-ID, individueller Anzeigename und Deaktivierungsstatus lokal als TSV gesichert.
 - [x] Aktive YAML-Referenzen auf MBusino erfasst: zwei Leistungssensoren in Templates, zwei Energiesensoren in monatlicher Zählerstandsmail.
-- [ ] COP-Template im Zusammenhang, Dashboard-Abhängigkeiten und Energiehistorie verifizieren.
+- [x] COP-Template und direkte Dashboard-Abhängigkeiten analysiert: sechs relevante MBusino-Entitäten; bestehende kW/kWh-Anzeige bzw. W für power_calc erhalten.
+- [ ] Aktuelle COP-Stichprobe und Energiehistorie/Langzeitstatistiken vor Hardwaretest verifizieren.
 - [x] [Read-only-Messscript](tools/measure-mqtt.sh) und [lokales V0-Testprotokoll](V0_TEST_PROTOCOL.md) vorbereitet; Script am produktiven Broker erfolgreich ausgeführt (301 s, 1500 Nachrichten).
 - [x] Erste erweiterte Referenzmessung (MQTT-Anzahl, Payload-/Topic-Bytes, Discovery) dokumentieren.
 - [x] Erste Laufzeit-Heap-Stichprobe v1.3.4 dokumentieren (169792 / 159116 B).
@@ -225,7 +226,7 @@ Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA
 | Topic-/Payload-Bytes, Broker-Netzwerkbytes | 48650 / 33775 B im Mittel (3 Messungen); Netzwerkbytes offen | — | — | — | — | — |
 | HA Core / Mosquitto CPU, vergleichbare Last | 7,10 % / 0,66 % (20 Stichproben; Systemlast, Vergleich unter gleichen Bedingungen offen) | — | — | — | — | — |
 | FreeHeap / minFreeHeap | Mittel 170994 B (169792–173072 B), MinFreeHeap konstant 159116 B; 30 Stichproben | — | — | — | — | — |
-| Zählerwerte/Intervall/COP | HA-Stichprobe gültig; 60 s je Zähler, 30 s Versatz bestätigt; COP offen | — | — | — | — | — |
+| Zählerwerte/Intervall/COP | HA-Stichprobe gültig; 60 s je Zähler, 30 s Versatz bestätigt; COP-Logik analysiert, Funktionsstichprobe offen | — | — | — | — | — |
 | HA-Entitäten/Unique-IDs/Statistik | 76 Registry-Entitäten und Discovery-Topics; 52 aktiv, 24 disabled_by=user; lokale TSV-Referenz vorhanden; Statistik offen | — | — | — | — | — |
 | Reconnect/Neustart/Fehler | offen | — | — | — | — | — |
 | Langzeittest | offen | — | — | — | — | — |
@@ -280,3 +281,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Heap-Referenzmessung 20:34:50–20:39:40 lokale Zeit (290 s zwischen erster und letzter Stichprobe, 30 Werte im 10-s-Raster). FreeHeap 169792 B (16x), 171428 B (6x), 173072 B (8x), Mittel 170993,87 B, Spannweite 3280 B, Start=Ende 169792 B. MinFreeHeap durchgehend 159116 B, gleich der früheren Stichprobe. Kein abnehmender Trend in diesem Messfenster; Langzeit-Speicherleck damit nicht ausgeschlossen. [CSV](tests/baselines/2026-12-04-v1.3.4-heap.csv). Laufzeit-Heap gemessen; tatsächliche Gerätepartitionierung und USB-Wiederherstellung bleiben offen. Keine Firmwareänderung.
 
 - 2026-12-04: Read-only YAML-Suche: template.yaml Zeilen 437/439/441 nutzt sensor.mbusino_2_4_power und sensor.mbusino_1_4_power (direkte Leistung, HA-Anzeige kW); Zeilen 529/531/533 auskommentiert. automations.yaml Zeilen 82/83: monatliche Zählerstandsmail nutzt sensor.mbusino_1_2_energy und sensor.mbusino_2_2_energy (HA-Anzeige kWh). Vier unterschiedliche aktive Entity-ID-Referenzen im untersuchten YAML-Bestand. COP-Berechnungszusammenhang, UI-Dashboards, Energie-Dashboard und Langzeitstatistiken noch nicht vollständig geprüft. V3/V4: Entity-IDs, Einheiten und bestehende HA-Umrechnungen beibehalten; keine Anpassung der produktiven Konfiguration. Keine privaten Zählerstände oder vollständige HA-Konfiguration veröffentlicht.
+
+- 2026-12-04: COP-Template geprüft: sensor.waermepumpe_cop nutzt Warmwasserleistung (sensor.mbusino_2_4_power) wenn numerisch >0, andernfalls Heizleistung (sensor.mbusino_1_4_power); kW *1000 geteilt durch Summe sensor.l1_leistung und sensor.l2_leistung in W, auf zwei Dezimalstellen gerundet; Abtauzustand ergibt 0, sonst Obergrenze 8. Bestehende Schwachstelle: Division vor Abtauprüfung, keine Absicherung gegen Nenner 0 oder ungültige Eingangswerte. Nicht im Rahmen der Firmwaremigration ändern. UI-Dashboard Keller nutzt beide direkten Leistungssensoren; Dashboard Wärmepumpe beide power_calc-Sensoren (W). Monatsmail nutzt beide Energiezähler (HA kWh). Insgesamt sechs direkte MBusino-Entity-IDs identifiziert; auch indirekte Abhängigkeiten über COP möglich. Kein Treffer im untersuchten Energie-Dashboard-Dateibestand, daraus keine Aussage über Langzeitstatistiken ableiten. COP-Laufzeitstichprobe und Statistikprüfung offen. Keine vollständigen privaten Konfigurationen oder Rohmesswerte veröffentlicht.
