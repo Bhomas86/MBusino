@@ -80,7 +80,7 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Erste CPU-Referenzmessung HA Core/Mosquitto dokumentiert: 20 Stichproben, 343 s zwischen erster und letzter Stichprobe, Mittelwerte 7,10 % / 0,66 %. [CSV-Rohmesswerte](tests/baselines/2026-12-04-v1.3.4-cpu.csv).
 - [x] Zweite erweiterte MQTT-Referenzmessung dokumentiert: 1500 Nachrichten in 301 s, 33777 Payload-B, 48650 Topic-B.
 - [x] Dritte erweiterte MQTT-Referenzmessung dokumentiert; alle drei Wiederholungen mit je 1500 Nachrichten abgeschlossen. [CSV](tests/baselines/2026-12-04-v1.3.4-mqtt.csv).
-- [ ] Heap-Verlauf dokumentieren.
+- [x] Heap-Verlauf dokumentiert: 30 Stichproben, FreeHeap 169792–173072 B (Mittel 170993,87 B), MinFreeHeap konstant 159116 B. [CSV](tests/baselines/2026-12-04-v1.3.4-heap.csv).
 - [ ] Separaten Testbroker und ggf. separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
@@ -223,7 +223,7 @@ Jede Testversion bekommt einen eindeutig zuordenbaren Commit, Build-Link und SHA
 | Discovery-Nachrichten | 0 in allen drei erweiterten Messungen beobachtet; gezielter Discovery-Test offen | — | — | — | — | — |
 | Topic-/Payload-Bytes, Broker-Netzwerkbytes | 48650 / 33775 B im Mittel (3 Messungen); Netzwerkbytes offen | — | — | — | — | — |
 | HA Core / Mosquitto CPU, vergleichbare Last | 7,10 % / 0,66 % (20 Stichproben; Systemlast, Vergleich unter gleichen Bedingungen offen) | — | — | — | — | — |
-| FreeHeap / minFreeHeap | 169792 / 159116 B (Stichprobe) | — | — | — | — | — |
+| FreeHeap / minFreeHeap | Mittel 170994 B (169792–173072 B), MinFreeHeap konstant 159116 B; 30 Stichproben | — | — | — | — | — |
 | Zählerwerte/Intervall/COP | HA-Stichprobe gültig; 60 s je Zähler, 30 s Versatz bestätigt; COP offen | — | — | — | — | — |
 | HA-Entitäten/Unique-IDs/Statistik | 76 Registry-Entitäten und Discovery-Topics; 52 aktiv, 24 disabled_by=user; lokale TSV-Referenz vorhanden; Statistik offen | — | — | — | — | — |
 | Reconnect/Neustart/Fehler | offen | — | — | — | — | — |
@@ -236,7 +236,7 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 
 | Paket | Status | Nächster Nachweis |
 | --- | --- | --- |
-| V0 | In Arbeit | Weitere Baseline-Messungen, lokale Artefaktprüfung und Hardwaretest |
+| V0 | In Arbeit | COP/Statistik, lokale Sicherung, Testbroker, Artefaktprüfung und Hardwaretest |
 | V1 | Geplant | Design und Tests für Settings/Debug |
 | V2 | Geplant | Discovery-Laufzeitmessung und Metadatenstrategie |
 | V3 | Geplant | JSON-Referenzdatensatz und Schema |
@@ -275,3 +275,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Zweite erweiterte MQTT-Referenzmessung v1.3.4 (301 s): Zähler 1 335 Nachrichten / 14952 Payload-B / 13640 Topic-B; Zähler 2 335 / 14875 / 13640; Debug 110 / 110 / 3250; Settings 720 / 3840 / 18120. Gesamt 1500 Nachrichten (299,00/min), 33777 Payload-B + 48650 Topic-B = 82427 B; keine Discovery-Nachrichten beobachtet. Nachrichtenanzahl und Topic-Bytes identisch zur ersten erweiterten Messung; Nutzdaten +8 B. Settings+Debug 830/1500 = 55,33 % der Nachrichten. Dritte Messung und Heap-Verlauf ausstehend; keine Aussage über isolierte CPU-Einsparung.
 
 - 2026-12-04: Dritte erweiterte MQTT-Messung, 300 s: Zähler 1 335 Nachrichten / 14954 Payload-B / 13640 Topic-B; Zähler 2 335 / 14875 / 13640; Debug 110 / 110 / 3250; Settings 720 / 3840 / 18120. Gesamt 1500 Nachrichten, 33779 Payload-B + 48650 Topic-B = 82429 B. Drei Messungen abgeschlossen: 4500 Nachrichten in 902 s (299,33/min), mittlere Payload 33775 B, Topic 48650 B, zusammen 82425 B je Messung, Spannweite 10 B; keine Discovery beobachtet. [CSV](tests/baselines/2026-12-04-v1.3.4-mqtt.csv). Heap-Verlauf sowie weitere lokale Abnahmeschritte offen.
+
+- 2026-12-04: Heap-Referenzmessung 20:34:50–20:39:40 lokale Zeit (290 s zwischen erster und letzter Stichprobe, 30 Werte im 10-s-Raster). FreeHeap 169792 B (16x), 171428 B (6x), 173072 B (8x), Mittel 170993,87 B, Spannweite 3280 B, Start=Ende 169792 B. MinFreeHeap durchgehend 159116 B, gleich der früheren Stichprobe. Kein abnehmender Trend in diesem Messfenster; Langzeit-Speicherleck damit nicht ausgeschlossen. [CSV](tests/baselines/2026-12-04-v1.3.4-heap.csv). Laufzeit-Heap gemessen; tatsächliche Gerätepartitionierung und USB-Wiederherstellung bleiben offen. Keine Firmwareänderung.
