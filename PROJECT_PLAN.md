@@ -92,7 +92,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Testbroker am Docker-Host über veröffentlichten Port geprüft: authentifiziertes Publish (QoS 1), anschließendes Subscribe und Retained-Zustellung erfolgreich.
 - [x] Anonymer MQTT-Zugriff wird korrekt verweigert; authentifizierter Zugriff mit lokal gespeicherten Test-Zugangsdaten funktioniert auch ohne Root-Rechte.
 - [x] Authentifizierten MQTT-Zugriff auf den separaten Testbroker von einem anderen LAN-Gerät (HA-SSH-Terminal) erfolgreich geprüft; Retained-Testnachricht empfangen.
-- [ ] Separate HA-Testinstanz für Discovery/Migration vorbereiten.
+- [x] Separate Home-Assistant-Container-Testinstanz auf bestehendem Docker-Host installiert (Nutzerbestätigung).
+- [ ] MQTT-Integration der separaten HA-Testinstanz mit isoliertem Broker verbinden und Discovery anhand synthetischer Fixtures prüfen.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
 - [x] Alle sechs Matrix-Builds erfolgreich ausgeführt: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440); sechs Artefakte vorhanden, Nano5S-BIN im CI erfolgreich gegen SHA256SUMS geprüft.
@@ -314,3 +315,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-05: Nutzer bestätigt erfolgreichen authentifizierten MQTT-Test als normaler SSH-Benutzer nach Eigentümerkorrektur der lokalen Passwortdatei. Anonymer Verbindungsversuch liefert erwartungsgemäß `Connection Refused: not authorised.` Zugriff von anderem LAN-Gerät und HA-Testinstanz bleiben offen. Keine Zugangsdaten veröffentlicht; produktiver Broker unverändert.
 
 - 2026-12-05: Nutzer bestätigt erfolgreichen Zugriff vom HA-SSH-Terminal auf den Testbroker nach direkter Übernahme des lokal gespeicherten Testpassworts über SSH. Vorangegangene manuelle Anmeldeversuche wurden verweigert; genaue Ursache nicht bestimmt. Authentifizierung und LAN-Erreichbarkeit bestätigt. Testbroker einsatzbereit; keine Änderung der produktiven MQTT-Integration. Separate HA-Testinstanz und Zugriff durch MBusino selbst noch nicht geprüft. Keine Zugangsdaten veröffentlicht.
+
+- 2026-12-05: Nutzer bestätigt Installation einer separaten Home-Assistant-Container-Testinstanz. Docker-Host zuvor durch Entfernung von 24 unreferenzierten ungetaggten Images bereinigt; Dateisystembelegung 76 % auf 46 %, verfügbar ca. 13 auf 28 GiB (vor HA-Installation), alle 14 Container und 33 Volumes erhalten, 11 Container weiterhin laufend. MQTT-Konfiguration, HA-Version, tatsächlicher Ressourcenverbrauch und Discovery-Funktion noch zu prüfen. Produktive MQTT-Integration und MBusino-Firmware unverändert.
