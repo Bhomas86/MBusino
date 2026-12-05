@@ -88,7 +88,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Zweite erweiterte MQTT-Referenzmessung dokumentiert: 1500 Nachrichten in 301 s, 33777 Payload-B, 48650 Topic-B.
 - [x] Dritte erweiterte MQTT-Referenzmessung dokumentiert; alle drei Wiederholungen mit je 1500 Nachrichten abgeschlossen. [CSV](tests/baselines/2026-12-04-v1.3.4-mqtt.csv).
 - [x] Heap-Verlauf dokumentiert: 30 Stichproben, FreeHeap 169792–173072 B (Mittel 170993,87 B), MinFreeHeap konstant 159116 B. [CSV](tests/baselines/2026-12-04-v1.3.4-heap.csv).
-- [ ] Separaten Testbroker und ggf. separate HA-Testinstanz für Discovery/Migration vorbereiten.
+- [x] Separaten Mosquitto-Testbroker als Docker-Stack eingerichtet; Version 2.1.4 startet laut Nutzerlogs fehlerfrei, zunächst keine Retained-Nachrichten oder Clients.
+- [ ] Testbroker über Netzwerk prüfen: authentifiziertes Publish/Subscribe, Retained-Nachricht, verweigerter anonymer Zugriff; separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
 - [x] Alle sechs Matrix-Builds erfolgreich ausgeführt: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440); sechs Artefakte vorhanden, Nano5S-BIN im CI erfolgreich gegen SHA256SUMS geprüft.
@@ -302,3 +303,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Vollständiges offizielles Nano5S-USB-Rettungspaket vom Nutzer lokal heruntergeladen; alle drei SHA256-Werte unabhängig gegen Upstream-Tag v1.3.4 bestätigt. App 1290688 B, Offset 0x10000, SHA256 f27637e9442f652bb3279a374308e667eae46bb52f5c152eefb109487f471cac; Bootloader 19520 B, Offset 0x0000, SHA256 e6397e68487ada6e81a273c4b24966418ef6cbf389bae7801363c97ddcbdaeb9; Partitionstabelle 3072 B, Offset 0x8000, SHA256 148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1. Offsets gemäß offizieller C3-Anleitung. USB-Zugriff/Bootmodus und tatsächlich installierte Partitionstabelle noch nicht geprüft; keine Wiederherstellung, kein Erase, keine Firmwareinstallation erfolgt.
 
 - 2026-12-04: Nutzer bestätigt erfolgreichen USB-Zugriff auf ESP32-C3 im Bootmodus. Original-Rettungsdateien und beide OTA-Images zuvor per SHA256 verifiziert. Tatsächlich installierte Partitionstabelle nicht ausgelesen; Restore nicht praktisch getestet. Kein Erase oder Flash erforderlich. Separater Testbroker und Hardwaretest bleiben offen.
+
+- 2026-12-05: Isolierter Mosquitto-Testbroker als separater Dockge-Stack gestartet (Mosquitto 2.1.4, Listener intern 1883, vorgesehener externer Port 18883). Logs bestätigen Konfigurationsdatei, Basic-Auth-Modul, IPv4/IPv6-Listener und leeren initialen Nachrichten-/Clientbestand. Netzwerkverbindung, gültige Anmeldung, Ablehnung anonymer Zugriffe und Retained-Funktion noch praktisch zu prüfen. Produktiver MBusino und HA-MQTT-Konfiguration bleiben unverändert. Keine lokalen IP-Adressen oder Zugangsdaten veröffentlicht.
