@@ -97,7 +97,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Vier synthetische Discovery-Referenzkonfigurationen und fünf Status-/Messwertnachrichten erfolgreich per MQTT QoS 1 retained an isolierten Testbroker übertragen (Nutzerprotokoll).
 - [x] Synthetische Discovery in separater HA-Testinstanz erfolgreich: ein Gerät MBusino, Hersteller MBusino, Modell V1.3.4 und vier Sensoren mit korrekten Werten/Einheiten laut Nutzer-Screenshot.
 - [x] Entity-IDs und Unique-IDs aller vier synthetischen Discovery-Entitäten exakt gegen Referenz bestätigt; alle vier derselben internen Geräte-ID zugeordnet (HA 2026.12.0).
-- [ ] Verfügbarkeit (offline/online und expire_after 180 s) praktisch verifizieren.
+- [x] Timeout-Verhalten der drei numerischen Sensoren mit expire_after 180 s bestätigt; Headerstatus ohne Timeout bleibt 8. Exakte Ablaufdauer nicht separat gemessen.
+- [ ] Gemeinsame MQTT-Verfügbarkeit offline/online und Wiederkehr frischer Messwerte praktisch prüfen.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
 - [x] Alle sechs Matrix-Builds erfolgreich ausgeführt: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440); sechs Artefakte vorhanden, Nano5S-BIN im CI erfolgreich gegen SHA256SUMS geprüft.
@@ -329,3 +330,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-06: Screenshot aus isolierter HA-Testinstanz bestätigt ein gemeinsames MBusino-Gerät (Hersteller MBusino, Modell V1.3.4) mit Addr1_2_energy = 12500000 Wh, Addr2_2_energy = 4200000 Wh, Addr1_4_power_calc = 3489 W und Addr1_status = 8. Alle vier Sollwerte und Einheiten stimmen überein. Entity-Registry-IDs/Unique-IDs, Verfügbarkeitswechsel und Timeout noch nicht geprüft. Keine echten Zählerdaten veröffentlicht, keine produktive Firmwareänderung.
 
 - 2026-12-06: Entity-Registry-Ausgabe aus isolierter HA 2026.12.0 bestätigt sensor.mbusino_1_2_energy / MBusino_1_2_energy, sensor.mbusino_1_4_power_calc / MBusino_1_4_power_calc, sensor.mbusino_2_2_energy / MBusino_2_2_energy und sensor.mbusino_header_1_status / MBusino_header_1_status; alle vier dieselbe interne Geräte-ID. Docker-stats-Momentaufnahme: HA-Test 451,1 MiB RAM und 0,29 % CPU, Mosquitto-Test 4,266 MiB und 0,02 % CPU; zusammen 455,366 MiB bzw. 5,56 % des 8-GiB-LXC-Limits. Keine Langzeitmessung. Online-/Offline- und Timeout-Test sowie Hardwaretest und tatsächliche Partitionierung noch offen. Produktivsystem unverändert.
+
+- 2026-12-06: Nutzer-Screenshot bestätigt drei numerische Sensoren nach ausbleibenden Messwerten nicht verfügbar, Headerstatus weiterhin 8. Verhalten entspricht expire_after 180 s; exakte Dauer nicht separat gemessen. Expliziter offline/online-Wechsel und Wiederkehr frischer Messwerte noch offen. Produktivsystem unverändert.
