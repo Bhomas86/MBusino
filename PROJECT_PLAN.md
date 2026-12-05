@@ -98,7 +98,7 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Synthetische Discovery in separater HA-Testinstanz erfolgreich: ein Gerät MBusino, Hersteller MBusino, Modell V1.3.4 und vier Sensoren mit korrekten Werten/Einheiten laut Nutzer-Screenshot.
 - [x] Entity-IDs und Unique-IDs aller vier synthetischen Discovery-Entitäten exakt gegen Referenz bestätigt; alle vier derselben internen Geräte-ID zugeordnet (HA 2026.12.0).
 - [x] Timeout-Verhalten der drei numerischen Sensoren mit expire_after 180 s bestätigt; Headerstatus ohne Timeout bleibt 8. Exakte Ablaufdauer nicht separat gemessen.
-- [ ] Gemeinsame MQTT-Verfügbarkeit offline/online und Wiederkehr frischer Messwerte praktisch prüfen.
+- [x] Gemeinsame MQTT-Verfügbarkeit offline/online und Wiederkehr frischer Messwerte anhand zweier Nutzer-Screenshots erfolgreich geprüft: alle vier Sensoren offline nicht verfügbar, nach online und neuen Messwerten wieder verfügbar.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
 - [x] Alle sechs Matrix-Builds erfolgreich ausgeführt: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440); sechs Artefakte vorhanden, Nano5S-BIN im CI erfolgreich gegen SHA256SUMS geprüft.
@@ -253,7 +253,7 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 
 | Paket | Status | Nächster Nachweis |
 | --- | --- | --- |
-| V0 | In Arbeit | Testbroker, Gerätepartitionierung und Hardwaretest |
+| V0 | In Arbeit | Gerätepartitionierung, Hardwaretest und COP-/Statistikkontinuität |
 | V1 | Geplant | Design und Tests für Settings/Debug |
 | V2 | Geplant | Discovery-Laufzeitmessung und Metadatenstrategie |
 | V3 | Geplant | JSON-Referenzdatensatz und Schema |
@@ -332,3 +332,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-06: Entity-Registry-Ausgabe aus isolierter HA 2026.12.0 bestätigt sensor.mbusino_1_2_energy / MBusino_1_2_energy, sensor.mbusino_1_4_power_calc / MBusino_1_4_power_calc, sensor.mbusino_2_2_energy / MBusino_2_2_energy und sensor.mbusino_header_1_status / MBusino_header_1_status; alle vier dieselbe interne Geräte-ID. Docker-stats-Momentaufnahme: HA-Test 451,1 MiB RAM und 0,29 % CPU, Mosquitto-Test 4,266 MiB und 0,02 % CPU; zusammen 455,366 MiB bzw. 5,56 % des 8-GiB-LXC-Limits. Keine Langzeitmessung. Online-/Offline- und Timeout-Test sowie Hardwaretest und tatsächliche Partitionierung noch offen. Produktivsystem unverändert.
 
 - 2026-12-06: Nutzer-Screenshot bestätigt drei numerische Sensoren nach ausbleibenden Messwerten nicht verfügbar, Headerstatus weiterhin 8. Verhalten entspricht expire_after 180 s; exakte Dauer nicht separat gemessen. Expliziter offline/online-Wechsel und Wiederkehr frischer Messwerte noch offen. Produktivsystem unverändert.
+
+- 2026-12-06: Synthetischer Offline-/Online-Test in isolierter HA 2026.12.0 erfolgreich. Screenshot 00:07 zeigt alle vier Sensoren nicht verfügbar nach explizitem offline-Status; Screenshot 00:08 bestätigt Wiederkehr aller vier Sensoren mit Energie 12501000 Wh (+1000 Wh), 4200500 Wh (+500 Wh), Leistung 3500 W (+11 W), Headerstatus 8. Discovery, IDs, Werte, Einheiten, Timeout und gemeinsame Availability erfolgreich geprüft. Simulierter Statuswechsel, kein echter Hardware-/MQTT-Verbindungsabbruch; Langzeitstatistik noch nicht verifiziert. Produktivsystem unverändert.
