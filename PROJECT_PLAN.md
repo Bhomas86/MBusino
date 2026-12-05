@@ -89,7 +89,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Dritte erweiterte MQTT-Referenzmessung dokumentiert; alle drei Wiederholungen mit je 1500 Nachrichten abgeschlossen. [CSV](tests/baselines/2026-12-04-v1.3.4-mqtt.csv).
 - [x] Heap-Verlauf dokumentiert: 30 Stichproben, FreeHeap 169792–173072 B (Mittel 170993,87 B), MinFreeHeap konstant 159116 B. [CSV](tests/baselines/2026-12-04-v1.3.4-heap.csv).
 - [x] Separaten Mosquitto-Testbroker als Docker-Stack eingerichtet; Version 2.1.4 startet laut Nutzerlogs fehlerfrei, zunächst keine Retained-Nachrichten oder Clients.
-- [ ] Testbroker über Netzwerk prüfen: authentifiziertes Publish/Subscribe, Retained-Nachricht, verweigerter anonymer Zugriff; separate HA-Testinstanz für Discovery/Migration vorbereiten.
+- [x] Testbroker am Docker-Host über veröffentlichten Port geprüft: authentifiziertes Publish (QoS 1), anschließendes Subscribe und Retained-Zustellung erfolgreich.
+- [ ] Testbroker von einem anderen LAN-Gerät prüfen, anonymen Zugriff ablehnen lassen; separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
 - [x] Alle sechs Matrix-Builds erfolgreich ausgeführt: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440); sechs Artefakte vorhanden, Nano5S-BIN im CI erfolgreich gegen SHA256SUMS geprüft.
@@ -305,3 +306,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-04: Nutzer bestätigt erfolgreichen USB-Zugriff auf ESP32-C3 im Bootmodus. Original-Rettungsdateien und beide OTA-Images zuvor per SHA256 verifiziert. Tatsächlich installierte Partitionstabelle nicht ausgelesen; Restore nicht praktisch getestet. Kein Erase oder Flash erforderlich. Separater Testbroker und Hardwaretest bleiben offen.
 
 - 2026-12-05: Isolierter Mosquitto-Testbroker als separater Dockge-Stack gestartet (Mosquitto 2.1.4, Listener intern 1883, vorgesehener externer Port 18883). Logs bestätigen Konfigurationsdatei, Basic-Auth-Modul, IPv4/IPv6-Listener und leeren initialen Nachrichten-/Clientbestand. Netzwerkverbindung, gültige Anmeldung, Ablehnung anonymer Zugriffe und Retained-Funktion noch praktisch zu prüfen. Produktiver MBusino und HA-MQTT-Konfiguration bleiben unverändert. Keine lokalen IP-Adressen oder Zugangsdaten veröffentlicht.
+
+- 2026-12-05: Testbroker-Verbindung am Docker-Host erfolgreich: authentifiziertes Publish/Subscribe mit Retained-Nachricht, nachdem Brokerpasswort mit lokal gespeicherter Test-Zugangsdaten-Datei synchronisiert wurde. Zugriff als root erfolgreich; normaler SSH-Benutzer konnte zunächst die lokale Passwortdatei nicht lesen. Eigentümerkorrektur bei Modus 0600 empfohlen, noch nicht bestätigt. Keine Zugangsdaten ins Repo übernommen. Anonymer Zugriff, Erreichbarkeit von anderem LAN-Gerät und HA-Testinstanz weiterhin offen. Produktivbroker unverändert.
