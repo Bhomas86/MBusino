@@ -91,7 +91,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Separaten Mosquitto-Testbroker als Docker-Stack eingerichtet; Version 2.1.4 startet laut Nutzerlogs fehlerfrei, zunächst keine Retained-Nachrichten oder Clients.
 - [x] Testbroker am Docker-Host über veröffentlichten Port geprüft: authentifiziertes Publish (QoS 1), anschließendes Subscribe und Retained-Zustellung erfolgreich.
 - [x] Anonymer MQTT-Zugriff wird korrekt verweigert; authentifizierter Zugriff mit lokal gespeicherten Test-Zugangsdaten funktioniert auch ohne Root-Rechte.
-- [ ] Testbroker von einem anderen LAN-Gerät prüfen; separate HA-Testinstanz für Discovery/Migration vorbereiten.
+- [x] Authentifizierten MQTT-Zugriff auf den separaten Testbroker von einem anderen LAN-Gerät (HA-SSH-Terminal) erfolgreich geprüft; Retained-Testnachricht empfangen.
+- [ ] Separate HA-Testinstanz für Discovery/Migration vorbereiten.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
 - [x] Alle sechs Matrix-Builds erfolgreich ausgeführt: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440); sechs Artefakte vorhanden, Nano5S-BIN im CI erfolgreich gegen SHA256SUMS geprüft.
@@ -311,3 +312,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-05: Testbroker-Verbindung am Docker-Host erfolgreich: authentifiziertes Publish/Subscribe mit Retained-Nachricht, nachdem Brokerpasswort mit lokal gespeicherter Test-Zugangsdaten-Datei synchronisiert wurde. Zugriff als root erfolgreich; normaler SSH-Benutzer konnte zunächst die lokale Passwortdatei nicht lesen. Eigentümerkorrektur bei Modus 0600 empfohlen, noch nicht bestätigt. Keine Zugangsdaten ins Repo übernommen. Anonymer Zugriff, Erreichbarkeit von anderem LAN-Gerät und HA-Testinstanz weiterhin offen. Produktivbroker unverändert.
 
 - 2026-12-05: Nutzer bestätigt erfolgreichen authentifizierten MQTT-Test als normaler SSH-Benutzer nach Eigentümerkorrektur der lokalen Passwortdatei. Anonymer Verbindungsversuch liefert erwartungsgemäß `Connection Refused: not authorised.` Zugriff von anderem LAN-Gerät und HA-Testinstanz bleiben offen. Keine Zugangsdaten veröffentlicht; produktiver Broker unverändert.
+
+- 2026-12-05: Nutzer bestätigt erfolgreichen Zugriff vom HA-SSH-Terminal auf den Testbroker nach direkter Übernahme des lokal gespeicherten Testpassworts über SSH. Vorangegangene manuelle Anmeldeversuche wurden verweigert; genaue Ursache nicht bestimmt. Authentifizierung und LAN-Erreichbarkeit bestätigt. Testbroker einsatzbereit; keine Änderung der produktiven MQTT-Integration. Separate HA-Testinstanz und Zugriff durch MBusino selbst noch nicht geprüft. Keine Zugangsdaten veröffentlicht.
