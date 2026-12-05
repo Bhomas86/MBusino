@@ -95,7 +95,8 @@ Branch: [build/firmware-ci](https://github.com/Bhomas86/MBusino/tree/build/firmw
 - [x] Separate Home-Assistant-Container-Testinstanz auf bestehendem Docker-Host installiert (Nutzerbestätigung).
 - [x] MQTT-Integration der separaten HA-Testinstanz mit isoliertem Broker verbunden (Nutzerbestätigung nach Bereinigung/Neusetzen der lokalen Test-Zugangsdaten).
 - [x] Vier synthetische Discovery-Referenzkonfigurationen und fünf Status-/Messwertnachrichten erfolgreich per MQTT QoS 1 retained an isolierten Testbroker übertragen (Nutzerprotokoll).
-- [ ] Discovery anhand synthetischer Referenz-Fixtures in isolierter HA-Testinstanz prüfen: ein Gerät, vier Entitäten, IDs, Einheiten, Werte und Verfügbarkeit.
+- [x] Synthetische Discovery in separater HA-Testinstanz erfolgreich: ein Gerät MBusino, Hersteller MBusino, Modell V1.3.4 und vier Sensoren mit korrekten Werten/Einheiten laut Nutzer-Screenshot.
+- [ ] Entity-Registry-IDs und Unique-IDs gegen Referenz prüfen; Verfügbarkeit (offline/online und expire_after 180 s) praktisch verifizieren.
 - [ ] Unveränderten Referenzbuild auf Hardware testen, Rückkehr zur offiziellen Firmware absichern.
 - [x] Build-Matrix für sechs Varianten aus offiziellen Build-Konfigurationen ermittelt und im Workflow implementiert (Commit 065fb1a483fc73265cda869cf40f54948eed1c16).
 - [x] Alle sechs Matrix-Builds erfolgreich ausgeführt: [Run 47306292440](https://github.com/Bhomas86/MBusino/actions/runs/47306292440); sechs Artefakte vorhanden, Nano5S-BIN im CI erfolgreich gegen SHA256SUMS geprüft.
@@ -323,3 +324,5 @@ Messungen ohne Geheimnisse ablegen. CPU-/Recorder-Einsparungen nicht allein aus 
 - 2026-12-05: Nutzer bestätigt erfolgreiche MQTT-Einrichtung der separaten HA-Testinstanz nach sauberem Neusetzen des Testpassworts. Ursprüngliche lokale Passwortdatei enthielt unbeabsichtigte Leer-/Steuerzeichen; keine Passwortinhalte veröffentlicht. Synthetischer Discovery-Test, Gerätepartitionierung und Firmware-Hardwaretest noch offen. Produktive MQTT-Integration und Firmware unverändert.
 
 - 2026-12-06: Nutzerprotokoll bestätigt erfolgreiche Veröffentlichung aller neun synthetischen MQTT-Nachrichten (vier Discovery-Konfigurationen aus tests/fixtures/discovery-v1.3.4-reference.json, Status online, Energie 12500000 Wh und 4200000 Wh, berechnete Leistung 3489 W, Headerstatus 8) auf isoliertem Testbroker. Download zunächst wegen curl-Schreibfehler abgebrochen, danach mit temporärer Datei erfolgreich. HA-seitige Erkennung und Zustände noch nicht bestätigt; numerische Entitäten mit expire_after 180 s. Produktivsystem unverändert.
+
+- 2026-12-06: Screenshot aus isolierter HA-Testinstanz bestätigt ein gemeinsames MBusino-Gerät (Hersteller MBusino, Modell V1.3.4) mit Addr1_2_energy = 12500000 Wh, Addr2_2_energy = 4200000 Wh, Addr1_4_power_calc = 3489 W und Addr1_status = 8. Alle vier Sollwerte und Einheiten stimmen überein. Entity-Registry-IDs/Unique-IDs, Verfügbarkeitswechsel und Timeout noch nicht geprüft. Keine echten Zählerdaten veröffentlicht, keine produktive Firmwareänderung.
